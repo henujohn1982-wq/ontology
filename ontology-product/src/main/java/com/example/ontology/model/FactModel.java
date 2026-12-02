@@ -129,7 +129,7 @@ public class FactModel {
     ) {}
 
     /**
-     * 规则事实和推导结论
+     * 规则评估留存记录包括：事实和推导结论
      * @param domain
      * @param ruleId
      * @param ruleVersion

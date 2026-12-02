@@ -6,6 +6,7 @@ import com.example.ontology.dto.logical.LogicalQueryFactResult;
 import com.example.ontology.manufacturing.repository.MemoryOntologyRepository;
 import com.example.ontology.model.OntologySchema;
 import com.example.ontology.request.UserRequest;
+import com.example.ontology.util.JsonUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -90,6 +91,7 @@ public class OntologyContextService {
         String userQuery = userRequest.getTaskContext().getUserQuery();
         OntologySchema ontologySchema = ontologyQueryService.queryAvailableDefinitions(domain,roles);
         LogicalQuery query = intentQueryervice.generateLogicalQuery(ontologySchema,roles,userQuery);
+        log.info("LogicalQuery :{}", JsonUtils.toJson(query));
         return assemblyService.validateAndAssemble(query, userRequest);
     }
 }

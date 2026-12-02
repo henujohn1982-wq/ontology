@@ -26,6 +26,7 @@ public class ResultModel {
     ) {}
 
     /**
+     * 执行回执：幂等记录，用于审计、解释和防重放
      * 第五步产出、第六步消费的核心过渡载体（对齐 facts-schema.json 的 ActionReceiptFact）
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)

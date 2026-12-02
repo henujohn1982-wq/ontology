@@ -1,12 +1,7 @@
 package com.example.ontology.manufacturing.controller;
 
-import com.example.ontology.dto.logical.LogicalQueryFactResult;
-import com.example.ontology.dto.logical.LogicalQuery;
-import com.example.ontology.dto.logical.LogicalQueryRequest;
-import com.example.ontology.dto.logical.LogicalQueryResult;
-import com.example.ontology.manufacturing.service.OntologyQueryAssemblyService;
-import com.example.ontology.manufacturing.service.OntologyLLMQueryService;
-import com.example.ontology.manufacturing.service.OntologyContextService;
+import com.example.ontology.dto.logical.*;
+import com.example.ontology.manufacturing.service.*;
 import com.example.ontology.model.FactModel;
 import com.example.ontology.model.OntologySchema;
 import com.example.ontology.model.RequestModel.*;
@@ -28,7 +23,7 @@ public class ProductOrderOntologyController {
     @Autowired
     private OntologyContextService ontologyContextService;
     @Autowired
-    private OntologyLLMQueryService ontologyLLMQueryService;
+    private OntologyQueryService ontologyQueryService;
     @Autowired
     private OntologyQueryAndRuleService runtimeService;
     @Autowired
@@ -42,6 +37,9 @@ public class ProductOrderOntologyController {
     @Autowired
     private OntologyQueryAssemblyService assemblyService;
     private final Neo4jInstanceQueryExecutor queryExecutor;
+
+    @Autowired
+    private RuleEvaluationService ruleEvaluationService;
 
     /**
      * 用户意图查询
@@ -122,6 +120,17 @@ public class ProductOrderOntologyController {
     @PostMapping("/query")
     public List<FactModel.EnrichedOrderResult> query(@RequestBody LogicalQuery request) {
         return runtimeService.executeLogicalQuery(request);
+    }
+
+    /**
+     * 第四步：按规则判断，并保留依据,结果中包括事实和结论
+     * @param assembledResults
+     * @return
+     */
+    @PostMapping("/evaluate-outage-impact")
+    public List<RuleEvaluationOutcome> evaluate(@RequestBody List<LogicalQueryFactResult> assembledResults) {
+        OntologySchema ontologySchema =ontologyQueryService.queryAvailableDefinitions(Baseservice.DEFAULT_DOMAIN,List.of("PRODUCTION_SUPERVISOR"));
+        return ruleEvaluationService.evaluateAndRetain(ontologySchema,assembledResults);
     }
 
     /**

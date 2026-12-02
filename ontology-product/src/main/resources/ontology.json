@@ -1,0 +1,157 @@
+{
+  "objects": {
+    "Equipment": {
+      "equipmentId": "string:stable-id",
+      "name": "string",
+      "status": [
+        "正常",
+        "故障停机",
+        "待保养"
+      ],
+      "location": "string",
+      "productionLineId": "string"
+    },
+    "ProductionOrder": {
+      "orderId": "string:stable-id",
+      "productId": "string",
+      "plannedStartTime": "UTC instant",
+      "status": [
+        "排产中",
+        "生产中",
+        "已完成"
+      ],
+      "equipmentId": "string",
+      "durationMinutes": "positive integer:剩余加工分钟"
+    },
+    "ProductionLine": {
+      "lineId": "string:stable-id",
+      "name": "string"
+    },
+    "MaintenanceEngineer": {
+      "engineerId": "string:stable-id",
+      "name": "string",
+      "active": "boolean",
+      "certifications": "string[]"
+    },
+    "MaintenanceWorkOrder": {
+      "workOrderId": "string:stable-id",
+      "status": "string",
+      "equipmentId": "string",
+      "productionOrderId": "string",
+      "assigneeId": "string",
+      "reason": "string",
+      "repairPlan": "string",
+      "eventId": "string",
+      "createdAt": "UTC instant"
+    }
+  },
+  "events": {
+    "eventId": "string:stable-id",
+    "eventType": "string",
+    "source": "string",
+    "equipmentId": "string",
+    "occurredAt": "UTC instant",
+    "estimatedRecoveryTime": "UTC instant",
+    "description": "string"
+  },
+  "links": [
+    {
+      "source": "ProductionOrder",
+      "name": "equipment",
+      "target": "Equipment",
+      "foreignKey": "equipmentId",
+      "cardinality": "many-to-one"
+    },
+    {
+      "source": "Equipment",
+      "name": "productionLine",
+      "target": "ProductionLine",
+      "foreignKey": "productionLineId",
+      "cardinality": "many-to-one"
+    },
+    {
+      "source": "MaintenanceWorkOrder",
+      "name": "equipment",
+      "target": "Equipment",
+      "foreignKey": "equipmentId",
+      "cardinality": "many-to-one"
+    },
+    {
+      "source": "MaintenanceWorkOrder",
+      "name": "productionOrder",
+      "target": "ProductionOrder",
+      "foreignKey": "productionOrderId",
+      "cardinality": "many-to-one"
+    },
+    {
+      "source": "MaintenanceWorkOrder",
+      "name": "assignee",
+      "target": "MaintenanceEngineer",
+      "foreignKey": "assigneeId",
+      "cardinality": "many-to-one"
+    }
+  ],
+  "derivedLinks": [
+    {
+      "source": "ProductionOrder",
+      "name": "productionLine",
+      "path": "equipment.productionLine"
+    }
+  ],
+  "rules": [
+    {
+      "name": "EquipmentOutageImpact",
+      "expression": "equipment.status == 故障停机 AND order.status != 已完成",
+      "implementation": "RuntimeService.impacted / impact"
+    },
+    {
+      "name": "RecoveryReschedule",
+      "expression": "按原计划时间、订单编号排序，新开始时间=max(原计划开始时间,预计恢复时间,上一订单结束时间)",
+      "extension": true
+    }
+  ],
+  "actions": [
+    {
+      "name": "CreateMaintenanceWorkOrder",
+      "preconditions": [
+        "调用者具有 L03 产线权限",
+        "设备最新状态为故障停机",
+        "事件对应设备且恢复时间一致",
+        "存在未完成关联订单",
+        "指派人员在岗且具备设备资质",
+        "关联订单未完成且属于该设备",
+        "原因及维修方案非空",
+        "该事件尚未创建工单"
+      ],
+      "idempotency": "调用者+idempotencyKey；相同载荷回放真实回执，不同载荷返回409",
+      "extension": false
+    },
+    {
+      "name": "AdjustProductionPlan",
+      "preconditions": [
+        "调用者具有 L03 产线权限",
+        "设备最新状态为故障停机",
+        "事件对应设备且恢复时间一致",
+        "存在未完成关联订单"
+      ],
+      "idempotency": "调用者+idempotencyKey；相同载荷回放真实回执，不同载荷返回409",
+      "extension": true
+    },
+    {
+      "name": "ResolveEquipmentFailure",
+      "preconditions": [
+        "调用者具有 L03 产线权限",
+        "设备最新状态为故障停机",
+        "事件对应设备且恢复时间一致",
+        "存在未完成关联订单",
+        "指派人员在岗且具备设备资质",
+        "关联订单未完成且属于该设备",
+        "原因及维修方案非空",
+        "该事件尚未创建工单"
+      ],
+      "idempotency": "调用者+idempotencyKey；相同载荷回放真实回执，不同载荷返回409",
+      "extension": true
+    }
+  ],
+  "implementationNote": "声明式元数据用于发现与解释；规则及动作由受控 Java 实现，不执行用户表达式或 SQL。"
+}

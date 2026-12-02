@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.ontology.mapper.DatasourceMapper">
+  <resultMap id="Equipment" type="com.example.ontology.Model$Equipment">
+    <constructor>
+      <arg column="equipmentId" javaType="string"/>
+      <arg column="name" javaType="string"/>
+      <arg column="status" javaType="string"/>
+      <arg column="location" javaType="string"/>
+      <arg column="productionLineId" javaType="string"/>
+    </constructor>
+  </resultMap>
+  <select id="selectEquipment" resultMap="Equipment">
+    MATCH (n:Equipment)
+    WHERE (#{id,jdbcType=VARCHAR} IS NULL OR n.equipmentId = #{id,jdbcType=VARCHAR})
+    OPTIONAL MATCH (n)-[:belongsToProductionLine]->(line:ProductionLine)
+    RETURN n.equipmentId AS equipmentId,
+      n.name AS name,
+      n.status AS status,
+      n.location AS location,
+      coalesce(n.productionLineId, line.lineId) AS productionLineId
+    ORDER BY n.equipmentId
+  </select>
+  <resultMap id="ProductionOrder" type="com.example.ontology.Model$ProductionOrder">
+    <constructor>
+      <arg column="orderId" javaType="string"/>
+      <arg column="productId" javaType="string"/>
+      <arg column="plannedStartTime" javaType="java.time.Instant" typeHandler="com.example.ontology.mapper.type.Neo4jInstantTypeHandler"/>
+      <arg column="status" javaType="string"/>
+      <arg column="equipmentId" javaType="string"/>
+      <arg column="durationMinutes" javaType="_int"/>
+    </constructor>
+  </resultMap>
+  <select id="selectProductionOrders" resultMap="ProductionOrder">
+    MATCH (n:ProductionOrder)
+    WHERE (#{id,jdbcType=VARCHAR} IS NULL OR n.orderId = #{id,jdbcType=VARCHAR})
+    OPTIONAL MATCH (n)-[:usesEquipment]->(equipment:Equipment)
+    WITH n, coalesce(n.equipmentId, equipment.equipmentId) AS equipmentId
+    WHERE (#{equipmentId,jdbcType=VARCHAR} IS NULL OR equipmentId = #{equipmentId,jdbcType=VARCHAR})
+    RETURN n.orderId AS orderId,
+      n.productId AS productId,
+      toString(n.plannedStartTime) AS plannedStartTime,
+      n.status AS status,
+      equipmentId,
+      n.durationMinutes AS durationMinutes
+    ORDER BY n.orderId
+  </select>
+  <resultMap id="MaintenanceEngineer" type="com.example.ontology.Model$MaintenanceEngineer">
+    <constructor>
+      <arg column="engineerId" javaType="string"/>
+      <arg column="name" javaType="string"/>
+      <arg column="active" javaType="_boolean" typeHandler="com.example.ontology.mapper.type.Neo4jBooleanTypeHandler"/>
+      <arg column="certifications" javaType="java.util.List" typeHandler="com.example.ontology.mapper.type.Neo4jStringListTypeHandler"/>
+    </constructor>
+  </resultMap>
+  <select id="selectMaintenanceEngineers" resultMap="MaintenanceEngineer">
+    MATCH (n:MaintenanceEngineer)
+    WHERE (#{id,jdbcType=VARCHAR} IS NULL OR n.engineerId = #{id,jdbcType=VARCHAR})
+    RETURN n.engineerId AS engineerId,
+      n.name AS name,
+      n.active AS active,
+      coalesce(n.certifications, n.certification, []) AS certifications
+    ORDER BY n.engineerId
+  </select>
+  <resultMap id="FaultEvent" type="com.example.ontology.Model$FaultEvent">
+    <constructor>
+      <arg column="eventId" javaType="string"/>
+      <arg column="eventType" javaType="string"/>
+      <arg column="equipmentId" javaType="string"/>
+      <arg column="occurredAt" javaType="java.time.Instant" typeHandler="com.example.ontology.mapper.type.Neo4jInstantTypeHandler"/>
+      <arg column="estimatedRecoveryTime" javaType="java.time.Instant" typeHandler="com.example.ontology.mapper.type.Neo4jInstantTypeHandler"/>
+      <arg column="source" javaType="string"/>
+      <arg column="description" javaType="string"/>
+    </constructor>
+  </resultMap>
+  <select id="selectFaultEvents" resultMap="FaultEvent">
+    MATCH (e:EquipmentFailureEvent|FaultEvent)
+    OPTIONAL MATCH (e)-[:concernsEquipment]->(d:Equipment)
+    WITH e, coalesce(d.equipmentId, e.equipmentId) AS equipmentId,
+      #{eventId,jdbcType=VARCHAR} AS requestedEventId,
+      #{equipmentId,jdbcType=VARCHAR} AS requestedEquipmentId
+    WHERE (requestedEventId IS NULL AND requestedEquipmentId IS NULL)
+      OR e.eventId = requestedEventId
+      OR equipmentId = requestedEquipmentId
+    RETURN e.eventId AS eventId, equipmentId, e.eventType AS eventType,
+      toString(e.occurredAt) AS occurredAt,
+      toString(e.estimatedRecoveryTime) AS estimatedRecoveryTime,
+      e.source AS source, coalesce(e.eventDescription, e.description) AS description
+    ORDER BY e.occurredAt DESC
+  </select>
+  <resultMap id="CaseAction" type="com.example.ontology.Model$ActionRequest">
+    <constructor>
+      <arg column="action" javaType="string"/>
+      <arg column="equipmentId" javaType="string"/>
+      <arg column="productionOrderId" javaType="string"/>
+      <arg column="assigneeId" javaType="string"/>
+      <arg column="reason" javaType="string"/>
+      <arg column="repairPlan" javaType="string"/>
+      <arg column="estimatedRecoveryTime" javaType="java.time.Instant" typeHandler="com.example.ontology.mapper.type.Neo4jInstantTypeHandler"/>
+      <arg column="eventId" javaType="string"/>
+      <arg column="idempotencyKey" javaType="string"/>
+    </constructor>
+  </resultMap>
+  <select id="selectCaseActions" resultMap="CaseAction">
+    MATCH (a:ActionExecution {eventId: #{eventId,jdbcType=VARCHAR}, equipmentId: #{equipmentId,jdbcType=VARCHAR}})
+    WHERE coalesce(a.action, a.actionName) IN [
+    'AdjustProductionPlan',
+    'CreateMaintenanceWorkOrder'
+    ]
+    OPTIONAL MATCH (a)-[:createsWorkOrder]->(w:MaintenanceWorkOrder)
+    OPTIONAL MATCH (w)-[:relatesToOrder]->(o:ProductionOrder)
+    OPTIONAL MATCH (w)-[:assignedTo]->(m:MaintenanceEngineer)
+    RETURN coalesce(a.action, a.actionName) AS action,
+    a.equipmentId AS equipmentId,
+    coalesce(a.productionOrderId, w.productionOrderId, o.orderId) AS productionOrderId,
+    coalesce(a.assigneeId, w.assigneeId, m.engineerId) AS assigneeId,
+    coalesce(a.reason, w.reason) AS reason,
+    coalesce(a.repairPlan, w.repairPlan) AS repairPlan,
+    #{estimatedRecoveryTime,jdbcType=VARCHAR,typeHandler=com.example.ontology.mapper.type.Neo4jInstantTypeHandler} AS estimatedRecoveryTime,
+    a.eventId AS eventId,
+    a.idempotencyKey AS idempotencyKey
+    ORDER BY action
+    LIMIT 3
+  </select>
+  <resultMap id="MaintenanceWorkOrder" type="com.example.ontology.Model$MaintenanceWorkOrder">
+    <constructor>
+      <arg column="workOrderId" javaType="string"/>
+      <arg column="status" javaType="string"/>
+      <arg column="equipmentId" javaType="string"/>
+      <arg column="productionOrderId" javaType="string"/>
+      <arg column="assigneeId" javaType="string"/>
+      <arg column="reason" javaType="string"/>
+      <arg column="repairPlan" javaType="string"/>
+      <arg column="eventId" javaType="string"/>
+      <arg column="createdAt" javaType="java.time.Instant" typeHandler="com.example.ontology.mapper.type.Neo4jInstantTypeHandler"/>
+    </constructor>
+  </resultMap>
+  <select id="selectWorkOrders" resultMap="MaintenanceWorkOrder">
+    MATCH (n:MaintenanceWorkOrder)
+    OPTIONAL MATCH (n)-[:targetsEquipment]->(e:Equipment)
+    OPTIONAL MATCH (n)-[:relatesToOrder]->(o:ProductionOrder)
+    OPTIONAL MATCH (n)-[:assignedTo]->(m:MaintenanceEngineer)
+    OPTIONAL MATCH (n)-[:basedOnEvent]->(f:FaultEvent)
+    WITH n, e, o, m, coalesce(n.eventId, f.eventId) AS eventId
+    WHERE (#{eventId,jdbcType=VARCHAR} IS NULL OR eventId = #{eventId,jdbcType=VARCHAR})
+    RETURN n.workOrderId AS workOrderId, n.status AS status,
+      coalesce(n.equipmentId, e.equipmentId) AS equipmentId,
+      coalesce(n.productionOrderId, o.orderId) AS productionOrderId,
+      coalesce(n.assigneeId, m.engineerId) AS assigneeId, n.reason AS reason,
+      n.repairPlan AS repairPlan, eventId, toString(n.createdAt) AS createdAt
+    ORDER BY n.workOrderId
+  </select>
+  <select id="nextWorkOrderNumber" resultType="long">
+    OPTIONAL MATCH (n:MaintenanceWorkOrder)
+    WHERE n.workOrderId =~ 'MW[0-9]+'
+    RETURN coalesce(max(toInteger(substring(n.workOrderId, 2))), 104) + 1 AS nextNumber
+  </select>
+  <insert id="insertFaultEvent">
+    CREATE (:FaultEvent {eventId: #{eventId}, equipmentId: #{equipmentId},
+      occurredAt: datetime(#{occurredAt,typeHandler=com.example.ontology.mapper.type.Neo4jInstantTypeHandler}),
+      estimatedRecoveryTime: datetime(#{estimatedRecoveryTime,typeHandler=com.example.ontology.mapper.type.Neo4jInstantTypeHandler}),
+      eventType: #{eventType,jdbcType=VARCHAR}, source: #{source,jdbcType=VARCHAR},
+      description: #{description}})
+  </insert>
+  <update id="updateEquipmentStatus">
+    MATCH (n:Equipment {equipmentId: #{id}})
+    SET n.status = #{status}
+  </update>
+  <update id="updateOrderStart">
+    MATCH (n:ProductionOrder {orderId: #{id}})
+    SET n.plannedStartTime = datetime(#{start,typeHandler=com.example.ontology.mapper.type.Neo4jInstantTypeHandler})
+  </update>
+  <insert id="insertWorkOrder">
+    CREATE (:MaintenanceWorkOrder {workOrderId: #{workOrderId}, status: #{status},
+      equipmentId: #{equipmentId}, productionOrderId: #{productionOrderId}, assigneeId: #{assigneeId},
+      reason: #{reason}, repairPlan: #{repairPlan}, eventId: #{eventId},
+      createdAt: datetime(#{createdAt,typeHandler=com.example.ontology.mapper.type.Neo4jInstantTypeHandler})})
+  </insert>
+</mapper>

@@ -1,0 +1,61 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ont: <https://example.com/ontology/production#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# 产线
+ont:L03 a ont:ProductionLine ; ont:lineId "L03" ; ont:name "精密加工三线" .
+ont:L04 a ont:ProductionLine ; ont:lineId "L04" ; ont:name "精密加工四线" .
+
+# 设备
+ont:E018 a ont:Equipment ; ont:equipmentId "E018" ; ont:name "数控加工中心-03" ; ont:status "故障停机" ; ont:location "L03产线" ; ont:belongsToProductionLine ont:L03 .
+ont:E019 a ont:Equipment ; ont:equipmentId "E019" ; ont:name "数控加工中心-04" ; ont:status "正常" ; ont:location "L04产线" ; ont:belongsToProductionLine ont:L04 .
+
+# 生产订单
+ont:O204 a ont:ProductionOrder ; ont:orderId "O204" ; ont:productId "PROD-X9" ; ont:plannedStartTime "2026-11-13T10:00:00Z"^^xsd:dateTime ; ont:status "生产中" ; ont:durationMinutes "120"^^xsd:positiveInteger ; ont:usesEquipment ont:E018 .
+ont:O205 a ont:ProductionOrder ; ont:orderId "O205" ; ont:productId "PROD-X10" ; ont:plannedStartTime "2026-11-13T12:00:00Z"^^xsd:dateTime ; ont:status "排产中" ; ont:durationMinutes "60"^^xsd:positiveInteger ; ont:usesEquipment ont:E018 .
+ont:O206 a ont:ProductionOrder ; ont:orderId "O206" ; ont:productId "PROD-X9" ; ont:plannedStartTime "2026-11-13T08:00:00Z"^^xsd:dateTime ; ont:status "已完成" ; ont:durationMinutes "60"^^xsd:positiveInteger ; ont:usesEquipment ont:E018 .
+ont:O207 a ont:ProductionOrder ; ont:orderId "O207" ; ont:productId "PROD-X11" ; ont:plannedStartTime "2026-11-13T10:00:00Z"^^xsd:dateTime ; ont:status "排产中" ; ont:durationMinutes "90"^^xsd:positiveInteger ; ont:usesEquipment ont:E019 .
+
+# 维修人员
+ont:M007 a ont:MaintenanceEngineer ; ont:engineerId "M007" ; ont:name "张工" ; ont:active true ; ont:certification "E018", "E019", "CNC-Advanced" .
+ont:M008 a ont:MaintenanceEngineer ; ont:engineerId "M008" ; ont:name "李工" ; ont:active false ; ont:certification "E018" .
+ont:M009 a ont:MaintenanceEngineer ; ont:engineerId "M009" ; ont:name "王工" ; ont:active true ; ont:certification "E019" .
+
+# MES 故障事件
+ont:MES-E018-20261113-001 a ont:EquipmentFailureEvent ;
+  ont:eventId "MES-E018-20261113-001" ;
+  ont:eventType "EquipmentFailure" ;
+  ont:source "MES" ;
+  ont:concernsEquipment ont:E018 ;
+  ont:occurredAt "2026-11-13T10:30:00Z"^^xsd:dateTime ;
+  ont:estimatedRecoveryTime "2026-11-13T14:00:00Z"^^xsd:dateTime ;
+  ont:eventDescription "主轴报警，设备故障停机" .
+
+# 规则事实：O204、O205 命中，O206 因已完成不命中
+ont:Finding-O204 a ont:RuleFinding ; ont:ruleName "EquipmentOutageImpact" ; ont:matched true ; ont:causesImpactOn ont:O204 .
+ont:Finding-O205 a ont:RuleFinding ; ont:ruleName "EquipmentOutageImpact" ; ont:matched true ; ont:causesImpactOn ont:O205 .
+ont:Finding-O206 a ont:RuleFinding ; ont:ruleName "EquipmentOutageImpact" ; ont:matched false .
+ont:MES-E018-20261113-001 ont:producesFinding ont:Finding-O204, ont:Finding-O205, ont:Finding-O206 ; ont:causesImpactOn ont:O204, ont:O205 .
+
+# 维修工单
+ont:MW105 a ont:MaintenanceWorkOrder ; ont:workOrderId "MW105" ; ont:status "已创建" ; ont:targetsEquipment ont:E018 ; ont:relatesToOrder ont:O204 ; ont:assignedTo ont:M007 ; ont:basedOnEvent ont:MES-E018-20261113-001 ; ont:reason "EquipmentFailure" ; ont:repairPlan "停机隔离与挂牌；检查主轴及报警日志；更换故障部件；试运行并经生产负责人验收。维修完成前禁止恢复生产。" ; ont:createdAt "2026-11-13T14:01:00Z"^^xsd:dateTime .
+
+# Action 执行事实
+ont:Action-Plan-E018 a ont:ActionExecution ;
+  ont:actionName "AdjustProductionPlan" ;
+  ont:idempotencyKey "plan-e018-20261113" ;
+  ont:status "已执行" ;
+  ont:actorId "leader-l03" ;
+  ont:eventId "MES-E018-20261113-001" ;
+  ont:equipmentId "E018" ;
+  ont:estimatedRecoveryTime "2026-11-13T14:00:00Z"^^xsd:dateTime ;
+  ont:planChanges "[{\"orderId\":\"O204\",\"previousStart\":\"2026-11-13T10:00:00Z\",\"newStart\":\"2026-11-13T14:00:00Z\"},{\"orderId\":\"O205\",\"previousStart\":\"2026-11-13T12:00:00Z\",\"newStart\":\"2026-11-13T16:00:00Z\"}]"^^rdf:JSON .
+ont:Action-WorkOrder-E018 a ont:ActionExecution ;
+  ont:actionName "CreateMaintenanceWorkOrder" ;
+  ont:idempotencyKey "req-e018-o204-20261113" ;
+  ont:status "已执行" ;
+  ont:createsWorkOrder ont:MW105 ;
+  ont:actorId "leader-l03" ;
+  ont:eventId "MES-E018-20261113-001" ;
+  ont:equipmentId "E018" ;
+  ont:estimatedRecoveryTime "2026-11-13T14:00:00Z"^^xsd:dateTime .

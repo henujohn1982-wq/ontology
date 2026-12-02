@@ -1,0 +1,81 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ont: <https://example.com/ontology/production#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix swrl: <http://www.w3.org/2003/11/swrl#> .
+@prefix swrlb: <http://www.w3.org/2003/11/swrlb#> .
+
+ont:ProductionOntology a owl:Ontology ;
+  rdfs:label "生产设备故障与维修排产本体"@zh ;
+  owl:versionIRI <https://example.com/ontology/production/1.0.0> .
+
+# ---------- 类层级 ----------
+ont:BusinessObject a owl:Class ; rdfs:label "业务对象"@zh .
+ont:Asset a owl:Class ; rdfs:subClassOf ont:BusinessObject ; rdfs:label "资产"@zh .
+ont:Equipment a owl:Class ; rdfs:subClassOf ont:Asset ; rdfs:label "设备"@zh .
+ont:OrganizationUnit a owl:Class ; rdfs:subClassOf ont:BusinessObject ; rdfs:label "组织单元"@zh .
+ont:ProductionLine a owl:Class ; rdfs:subClassOf ont:OrganizationUnit ; rdfs:label "产线"@zh .
+ont:Order a owl:Class ; rdfs:subClassOf ont:BusinessObject ; rdfs:label "订单"@zh .
+ont:ProductionOrder a owl:Class ; rdfs:subClassOf ont:Order ; rdfs:label "生产订单"@zh .
+ont:Party a owl:Class ; rdfs:subClassOf ont:BusinessObject ; rdfs:label "业务人员"@zh .
+ont:MaintenanceEngineer a owl:Class ; rdfs:subClassOf ont:Party ; rdfs:label "维修人员"@zh .
+ont:WorkOrder a owl:Class ; rdfs:subClassOf ont:BusinessObject ; rdfs:label "工单"@zh .
+ont:MaintenanceWorkOrder a owl:Class ; rdfs:subClassOf ont:WorkOrder ; rdfs:label "维修工单"@zh .
+ont:Event a owl:Class ; rdfs:subClassOf ont:BusinessObject ; rdfs:label "事件"@zh .
+ont:EquipmentFailureEvent a owl:Class ; rdfs:subClassOf ont:Event ; rdfs:label "设备故障事件"@zh .
+ont:ActionExecution a owl:Class ; rdfs:subClassOf ont:BusinessObject ; rdfs:label "动作执行"@zh .
+ont:RuleFinding a owl:Class ; rdfs:subClassOf ont:BusinessObject ; rdfs:label "规则事实"@zh .
+
+# ---------- 对象属性（关系） ----------
+ont:belongsToProductionLine a owl:ObjectProperty ; rdfs:domain ont:Equipment ; rdfs:range ont:ProductionLine ; rdfs:label "属于产线"@zh .
+ont:usesEquipment a owl:ObjectProperty ; rdfs:domain ont:ProductionOrder ; rdfs:range ont:Equipment ; rdfs:label "订单依赖设备"@zh .
+ont:targetsEquipment a owl:ObjectProperty ; rdfs:domain ont:MaintenanceWorkOrder ; rdfs:range ont:Equipment ; rdfs:label "工单针对设备"@zh .
+ont:relatesToOrder a owl:ObjectProperty ; rdfs:domain ont:MaintenanceWorkOrder ; rdfs:range ont:ProductionOrder ; rdfs:label "工单关联订单"@zh .
+ont:assignedTo a owl:ObjectProperty ; rdfs:domain ont:MaintenanceWorkOrder ; rdfs:range ont:MaintenanceEngineer ; rdfs:label "工单指派人员"@zh .
+ont:concernsEquipment a owl:ObjectProperty ; rdfs:domain ont:EquipmentFailureEvent ; rdfs:range ont:Equipment ; rdfs:label "事件涉及设备"@zh .
+ont:causesImpactOn a owl:ObjectProperty ; rdfs:domain ont:EquipmentFailureEvent ; rdfs:range ont:ProductionOrder ; rdfs:label "事件影响订单"@zh .
+ont:basedOnEvent a owl:ObjectProperty ; rdfs:domain ont:MaintenanceWorkOrder ; rdfs:range ont:EquipmentFailureEvent ; rdfs:label "工单基于事件"@zh .
+ont:producesFinding a owl:ObjectProperty ; rdfs:domain ont:EquipmentFailureEvent ; rdfs:range ont:RuleFinding ; rdfs:label "产生规则事实"@zh .
+ont:executesAction a owl:ObjectProperty ; rdfs:domain ont:ActionExecution ; rdfs:range ont:ActionExecution ; rdfs:label "执行动作"@zh .
+ont:createsWorkOrder a owl:ObjectProperty ; rdfs:domain ont:ActionExecution ; rdfs:range ont:MaintenanceWorkOrder ; rdfs:label "创建维修工单"@zh .
+
+# ---------- 数据属性 ----------
+ont:equipmentId a owl:DatatypeProperty ; rdfs:domain [ a owl:Class ; owl:unionOf ( ont:Equipment ont:ActionExecution ) ] ; rdfs:range xsd:string ; a owl:FunctionalProperty ; rdfs:label "设备编号"@zh .
+ont:orderId a owl:DatatypeProperty ; rdfs:domain ont:ProductionOrder ; rdfs:range xsd:string ; a owl:FunctionalProperty ; rdfs:label "订单编号"@zh .
+ont:lineId a owl:DatatypeProperty ; rdfs:domain ont:ProductionLine ; rdfs:range xsd:string ; a owl:FunctionalProperty ; rdfs:label "产线编号"@zh .
+ont:engineerId a owl:DatatypeProperty ; rdfs:domain ont:MaintenanceEngineer ; rdfs:range xsd:string ; a owl:FunctionalProperty ; rdfs:label "人员编号"@zh .
+ont:workOrderId a owl:DatatypeProperty ; rdfs:domain ont:MaintenanceWorkOrder ; rdfs:range xsd:string ; a owl:FunctionalProperty ; rdfs:label "工单编号"@zh .
+ont:name a owl:DatatypeProperty ; rdfs:domain ont:BusinessObject ; rdfs:range xsd:string ; rdfs:label "名称"@zh .
+ont:status a owl:DatatypeProperty ; rdfs:domain ont:BusinessObject ; rdfs:range xsd:string ; rdfs:label "状态"@zh .
+ont:location a owl:DatatypeProperty ; rdfs:domain ont:Equipment ; rdfs:range xsd:string ; rdfs:label "位置"@zh .
+ont:productId a owl:DatatypeProperty ; rdfs:domain ont:ProductionOrder ; rdfs:range xsd:string ; rdfs:label "产品编号"@zh .
+ont:plannedStartTime a owl:DatatypeProperty ; rdfs:domain ont:ProductionOrder ; rdfs:range xsd:dateTime ; rdfs:label "计划开始时间"@zh .
+ont:durationMinutes a owl:DatatypeProperty ; rdfs:domain ont:ProductionOrder ; rdfs:range xsd:positiveInteger ; rdfs:label "剩余加工分钟"@zh .
+ont:active a owl:DatatypeProperty ; rdfs:domain ont:MaintenanceEngineer ; rdfs:range xsd:boolean ; rdfs:label "是否在岗"@zh .
+ont:certification a owl:DatatypeProperty ; rdfs:domain ont:MaintenanceEngineer ; rdfs:range xsd:string ; rdfs:label "维修资质"@zh .
+ont:eventId a owl:DatatypeProperty ; rdfs:domain [ a owl:Class ; owl:unionOf ( ont:EquipmentFailureEvent ont:ActionExecution ) ] ; rdfs:range xsd:string ; rdfs:label "事件编号"@zh .
+ont:eventType a owl:DatatypeProperty ; rdfs:domain ont:EquipmentFailureEvent ; rdfs:range xsd:string ; rdfs:label "事件类型"@zh .
+ont:source a owl:DatatypeProperty ; rdfs:domain ont:EquipmentFailureEvent ; rdfs:range xsd:string ; rdfs:label "事件来源"@zh .
+ont:occurredAt a owl:DatatypeProperty ; rdfs:domain ont:EquipmentFailureEvent ; rdfs:range xsd:dateTime ; rdfs:label "发生时间"@zh .
+ont:estimatedRecoveryTime a owl:DatatypeProperty ; rdfs:domain [ a owl:Class ; owl:unionOf ( ont:EquipmentFailureEvent ont:ActionExecution ) ] ; rdfs:range xsd:dateTime ; rdfs:label "预计恢复时间"@zh .
+ont:eventDescription a owl:DatatypeProperty ; rdfs:domain ont:EquipmentFailureEvent ; rdfs:range xsd:string ; rdfs:label "事件描述"@zh .
+ont:reason a owl:DatatypeProperty ; rdfs:domain ont:MaintenanceWorkOrder ; rdfs:range xsd:string ; rdfs:label "报修原因"@zh .
+ont:repairPlan a owl:DatatypeProperty ; rdfs:domain ont:MaintenanceWorkOrder ; rdfs:range xsd:string ; rdfs:label "报修方案"@zh .
+ont:createdAt a owl:DatatypeProperty ; rdfs:domain ont:MaintenanceWorkOrder ; rdfs:range xsd:dateTime ; rdfs:label "创建时间"@zh .
+ont:matched a owl:DatatypeProperty ; rdfs:domain ont:RuleFinding ; rdfs:range xsd:boolean ; rdfs:label "规则是否命中"@zh .
+ont:ruleName a owl:DatatypeProperty ; rdfs:domain ont:RuleFinding ; rdfs:range xsd:string ; rdfs:label "规则名称"@zh .
+ont:actorId a owl:DatatypeProperty ; rdfs:domain ont:ActionExecution ; rdfs:range xsd:string ; rdfs:label "执行者编号"@zh .
+ont:planChanges a owl:DatatypeProperty ; rdfs:domain ont:ActionExecution ; rdfs:range rdf:JSON ; rdfs:label "排产变更列表"@zh .
+ont:actionName a owl:DatatypeProperty ; rdfs:domain ont:ActionExecution ; rdfs:range xsd:string ; rdfs:label "动作名称"@zh .
+ont:idempotencyKey a owl:DatatypeProperty ; rdfs:domain ont:ActionExecution ; rdfs:range xsd:string ; rdfs:label "幂等键"@zh .
+
+# ---------- SWRL 规则 ----------
+ont:EquipmentOutageImpactRule a swrl:Imp ; rdfs:label "EquipmentOutageImpact"@en ;
+  swrl:body ( [ a swrl:ClassAtom ; swrl:classPredicate ont:Equipment ; swrl:argument1 swrl:varE ] [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate ont:status ; swrl:argument1 swrl:varE ; swrl:argument2 "故障停机" ] [ a swrl:ClassAtom ; swrl:classPredicate ont:ProductionOrder ; swrl:argument1 swrl:varO ] [ a swrl:IndividualPropertyAtom ; swrl:propertyPredicate ont:usesEquipment ; swrl:argument1 swrl:varO ; swrl:argument2 swrl:varE ] [ a swrl:DatavaluedPropertyAtom ; swrl:propertyPredicate ont:status ; swrl:argument1 swrl:varO ; swrl:argument2 swrl:varS ] [ a swrl:BuiltinAtom ; swrl:builtin swrlb:notEqual ; swrl:arguments ( swrl:varS "已完成" ) ] ) ;
+  swrl:head ( [ a swrl:IndividualPropertyAtom ; swrl:propertyPredicate ont:causesImpactOn ; swrl:argument1 swrl:varE ; swrl:argument2 swrl:varO ] ) .
+
+ont:RecoveryRescheduleRule a swrl:Imp ; rdfs:label "RecoveryReschedule"@en ;
+  rdfs:comment "扩展规则：按原计划时间、订单编号排序，新开始时间取预计恢复时间、原计划时间和上一订单结束时间的最大值。"@zh ;
+  swrl:body ( [ a swrl:ClassAtom ; swrl:classPredicate ont:EquipmentFailureEvent ; swrl:argument1 swrl:varF ] [ a swrl:IndividualPropertyAtom ; swrl:propertyPredicate ont:concernsEquipment ; swrl:argument1 swrl:varF ; swrl:argument2 swrl:varE ] [ a swrl:ClassAtom ; swrl:classPredicate ont:ProductionOrder ; swrl:argument1 swrl:varO ] [ a swrl:IndividualPropertyAtom ; swrl:propertyPredicate ont:usesEquipment ; swrl:argument1 swrl:varO ; swrl:argument2 swrl:varE ] ) ;
+  swrl:head ( [ a swrl:IndividualPropertyAtom ; swrl:propertyPredicate ont:causesImpactOn ; swrl:argument1 swrl:varE ; swrl:argument2 swrl:varO ] ) .

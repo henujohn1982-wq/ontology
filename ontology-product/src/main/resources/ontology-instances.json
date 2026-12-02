@@ -1,0 +1,77 @@
+{
+  "description": "ontology-demo 生产负责人处理 MES 设备 E018 故障事件的本体实例数据",
+  "generatedAt": "2026-11-13T14:05:00Z",
+  "objects": {
+    "ProductionLine": [
+      { "lineId": "L03", "name": "精密加工三线" },
+      { "lineId": "L04", "name": "精密加工四线" }
+    ],
+    "Equipment": [
+      { "equipmentId": "E018", "name": "数控加工中心-03", "status": "故障停机", "location": "L03产线", "productionLineId": "L03" },
+      { "equipmentId": "E019", "name": "数控加工中心-04", "status": "正常", "location": "L04产线", "productionLineId": "L04" }
+    ],
+    "ProductionOrder": [
+      { "orderId": "O204", "productId": "PROD-X9", "plannedStartTime": "2026-11-13T10:00:00Z", "status": "生产中", "equipmentId": "E018", "durationMinutes": 120 },
+      { "orderId": "O205", "productId": "PROD-X10", "plannedStartTime": "2026-11-13T12:00:00Z", "status": "排产中", "equipmentId": "E018", "durationMinutes": 60 },
+      { "orderId": "O206", "productId": "PROD-X9", "plannedStartTime": "2026-11-13T08:00:00Z", "status": "已完成", "equipmentId": "E018", "durationMinutes": 60 },
+      { "orderId": "O207", "productId": "PROD-X11", "plannedStartTime": "2026-11-13T10:00:00Z", "status": "排产中", "equipmentId": "E019", "durationMinutes": 90 }
+    ],
+    "MaintenanceEngineer": [
+      { "engineerId": "M007", "name": "张工", "active": true, "certifications": ["E018", "E019", "CNC-Advanced"] },
+      { "engineerId": "M008", "name": "李工", "active": false, "certifications": ["E018"] },
+      { "engineerId": "M009", "name": "王工", "active": true, "certifications": ["E019"] }
+    ],
+    "MaintenanceWorkOrder": [
+      { "workOrderId": "MW105", "status": "已创建", "equipmentId": "E018", "productionOrderId": "O204", "assigneeId": "M007", "reason": "EquipmentFailure", "repairPlan": "停机隔离与挂牌；检查主轴及报警日志；更换故障部件；试运行并经生产负责人验收。维修完成前禁止恢复生产。", "eventId": "MES-E018-20261113-001", "createdAt": "2026-11-13T14:01:00Z" }
+    ]
+  },
+  "events": [
+    { "eventId": "MES-E018-20261113-001", "eventType": "EquipmentFailure", "source": "MES", "equipmentId": "E018", "occurredAt": "2026-11-13T10:30:00Z", "estimatedRecoveryTime": "2026-11-13T14:00:00Z", "description": "主轴报警，设备故障停机" }
+  ],
+  "links": [
+    { "sourceType": "Equipment", "sourceId": "E018", "relation": "productionLine", "targetType": "ProductionLine", "targetId": "L03" },
+    { "sourceType": "ProductionOrder", "sourceId": "O204", "relation": "equipment", "targetType": "Equipment", "targetId": "E018" },
+    { "sourceType": "ProductionOrder", "sourceId": "O205", "relation": "equipment", "targetType": "Equipment", "targetId": "E018" },
+    { "sourceType": "ProductionOrder", "sourceId": "O206", "relation": "equipment", "targetType": "Equipment", "targetId": "E018" },
+    { "sourceType": "ProductionOrder", "sourceId": "O207", "relation": "equipment", "targetType": "Equipment", "targetId": "E019" },
+    { "sourceType": "MaintenanceWorkOrder", "sourceId": "MW105", "relation": "equipment", "targetType": "Equipment", "targetId": "E018" },
+    { "sourceType": "MaintenanceWorkOrder", "sourceId": "MW105", "relation": "productionOrder", "targetType": "ProductionOrder", "targetId": "O204" },
+    { "sourceType": "MaintenanceWorkOrder", "sourceId": "MW105", "relation": "assignee", "targetType": "MaintenanceEngineer", "targetId": "M007" }
+  ],
+  "ruleFacts": [
+    { "rule": "EquipmentOutageImpact", "equipmentId": "E018", "orderId": "O204", "equipmentStatus": "故障停机", "orderStatus": "生产中", "matched": true },
+    { "rule": "EquipmentOutageImpact", "equipmentId": "E018", "orderId": "O205", "equipmentStatus": "故障停机", "orderStatus": "排产中", "matched": true },
+    { "rule": "EquipmentOutageImpact", "equipmentId": "E018", "orderId": "O206", "equipmentStatus": "故障停机", "orderStatus": "已完成", "matched": false }
+  ],
+  "actions": [
+    {
+      "action": "AdjustProductionPlan",
+      "actorId": "leader-l03",
+      "equipmentId": "E018",
+      "eventId": "MES-E018-20261113-001",
+      "estimatedRecoveryTime": "2026-11-13T14:00:00Z",
+      "idempotencyKey": "plan-e018-20261113",
+      "status": "已执行",
+      "planChanges": [
+        { "orderId": "O204", "previousStart": "2026-11-13T10:00:00Z", "newStart": "2026-11-13T14:00:00Z" },
+        { "orderId": "O205", "previousStart": "2026-11-13T12:00:00Z", "newStart": "2026-11-13T16:00:00Z" }
+      ]
+    },
+    {
+      "action": "CreateMaintenanceWorkOrder",
+      "actorId": "leader-l03",
+      "equipmentId": "E018",
+      "productionOrderId": "O204",
+      "assigneeId": "M007",
+      "eventId": "MES-E018-20261113-001",
+      "reason": "EquipmentFailure",
+      "idempotencyKey": "req-e018-o204-20261113",
+      "status": "已执行",
+      "workOrderId": "MW105"
+    }
+  ],
+  "audit": [
+    { "auditId": "A001", "actorId": "leader-l03", "action": "AdjustProductionPlan", "idempotencyKey": "plan-e018-20261113", "time": "2026-11-13T14:00:30Z" },
+    { "auditId": "A002", "actorId": "leader-l03", "action": "CreateMaintenanceWorkOrder", "idempotencyKey": "req-e018-o204-20261113", "time": "2026-11-13T14:01:00Z" }
+  ]
+}

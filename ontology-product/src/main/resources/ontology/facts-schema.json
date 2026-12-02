@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/facts-schema.json",
+  "title": "FactsDataSchema",
+  "description": "本体事实数据层 JSON Schema，规范实体实例、关系实例、规则评估、Action 回执与 Event 事件",
+  "type": "object",
+  "required": [
+    "datasetMeta",
+    "lines",
+    "equipments",
+    "productionOrders",
+    "engineers",
+    "workOrders",
+    "linkInstances",
+    "ruleEvaluations",
+    "actionReceipts",
+    "events"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "datasetMeta": {
+      "type": "object",
+      "required": ["domain", "ontologyVersion", "ruleVersion", "generatedAt"],
+      "additionalProperties": true,
+      "properties": {
+        "domain": { "type": "string", "minLength": 1 },
+        "ontologyVersion": { "type": "string", "pattern": "^v\\d+\\.\\d+\\.\\d+$" },
+        "ruleVersion": { "type": "string", "pattern": "^v\\d+\\.\\d+\\.\\d+$" },
+        "generatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ProductionLineFact" }
+    },
+    "equipments": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/EquipmentFact" }
+    },
+    "productionOrders": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ProductionOrderFact" }
+    },
+    "engineers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/MaintenanceEngineerFact" }
+    },
+    "workOrders": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/MaintenanceWorkOrderFact" }
+    },
+    "linkInstances": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/LinkInstanceFact" }
+    },
+    "ruleEvaluations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/RuleEvaluationFact" }
+    },
+    "actionReceipts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ActionReceiptFact" }
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/EventFact" }
+    }
+  },
+  "$defs": {
+    "Provenance": {
+      "type": "object",
+      "required": ["sourceSystem", "sourceRecordId", "observedAt", "freshnessStatus"],
+      "additionalProperties": true,
+      "properties": {
+        "sourceSystem": { "type": "string", "minLength": 1 },
+        "sourceRecordId": { "type": "string", "minLength": 1 },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "freshnessStatus": { "type": "string", "enum": ["FRESH", "STALE", "UNVERIFIED"] }
+      }
+    },
+    "ProductionLineFact": {
+      "type": "object",
+      "required": ["domain", "lineId", "name", "status", "provenance"],
+      "additionalProperties": true,
+      "properties": {
+        "domain": { "type": "string", "minLength": 1 },
+        "lineId": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "workshop": { "type": "string" },
+        "status": { "type": "string" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "EquipmentFact": {
+      "type": "object",
+      "required": ["domain", "equipmentId", "name", "status", "location", "provenance"],
+      "additionalProperties": true,
+      "properties": {
+        "domain": { "type": "string", "minLength": 1 },
+        "equipmentId": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "enum": ["运行中", "故障停机", "待保养", "已报废"] },
+        "location": { "type": "string", "minLength": 1 },
+        "lineId": { "type": "string" },
+        "requiredCertification": { "type": "string" },
+        "externalIds": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "ProductionOrderFact": {
+      "type": "object",
+      "required": ["domain", "orderId", "productId", "plannedStartTime", "status", "isProductionImpacting", "provenance"],
+      "additionalProperties": true,
+      "properties": {
+        "domain": { "type": "string", "minLength": 1 },
+        "orderId": { "type": "string", "minLength": 1 },
+        "productId": { "type": "string", "minLength": 1 },
+        "plannedStartTime": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["未开始", "生产中", "已暂停", "已完成"] },
+        "isProductionImpacting": { "type": "boolean" },
+        "equipmentId": { "type": "string" },
+        "lineId": { "type": "string" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "MaintenanceEngineerFact": {
+      "type": "object",
+      "required": ["domain", "engineerId", "name", "active", "certifications", "provenance"],
+      "additionalProperties": true,
+      "properties": {
+        "domain": { "type": "string", "minLength": 1 },
+        "engineerId": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "active": { "type": "boolean" },
+        "certifications": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "MaintenanceWorkOrderFact": {
+      "type": "object",
+      "required": ["domain", "workOrderId", "reason", "status", "provenance"],
+      "additionalProperties": true,
+      "properties": {
+        "domain": { "type": "string", "minLength": 1 },
+        "workOrderId": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "enum": ["EquipmentFailure", "Preventive"] },
+        "status": { "type": "string" },
+        "equipmentId": { "type": "string" },
+        "orderId": { "type": "string" },
+        "engineerId": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "LinkInstanceFact": {
+      "type": "object",
+      "required": [
+        "domain",
+        "linkName",
+        "fromObjectType",
+        "fromCanonicalId",
+        "toObjectType",
+        "toCanonicalId",
+        "isVerified",
+        "sourceSystem"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "domain": { "type": "string", "minLength": 1 },
+        "linkName": { "type": "string", "minLength": 1 },
+        "fromObjectType": { "type": "string", "minLength": 1 },
+        "fromCanonicalId": { "type": "string", "minLength": 1 },
+        "toObjectType": { "type": "string", "minLength": 1 },
+        "toCanonicalId": { "type": "string", "minLength": 1 },
+        "isVerified": { "type": "boolean" },
+        "effectiveFrom": { "type": "string", "format": "date-time" },
+        "effectiveTo": { "type": ["string", "null"], "format": "date-time" },
+        "sourceSystem": { "type": "string", "minLength": 1 }
+      }
+    },
+    "RuleEvaluationFact": {
+      "type": "object",
+      "required": [
+        "domain",
+        "ruleId",
+        "ruleVersion",
+        "subjectObjectType",
+        "subjectCanonicalId",
+        "conclusionField",
+        "conclusionValue",
+        "supportingFacts",
+        "evaluatedAt"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "domain": { "type": "string", "minLength": 1 },
+        "ruleId": { "type": "string", "minLength": 1 },
+        "ruleVersion": { "type": "string", "pattern": "^v\\d+\\.\\d+\\.\\d+$" },
+        "subjectObjectType": { "type": "string", "minLength": 1 },
+        "subjectCanonicalId": { "type": "string", "minLength": 1 },
+        "conclusionField": { "type": "string", "minLength": 1 },
+        "conclusionValue": {},
+        "supportingFacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["objectType", "canonicalId", "property", "value", "sourceSystem"],
+            "additionalProperties": true,
+            "properties": {
+              "objectType": { "type": "string" },
+              "canonicalId": { "type": "string" },
+              "property": { "type": "string" },
+              "value": {},
+              "sourceSystem": { "type": "string" }
+            }
+          }
+        },
+        "evaluatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ActionReceiptFact": {
+      "type": "object",
+      "required": [
+        "domain",
+        "actionName",
+        "idempotencyKey",
+        "actorUserId",
+        "requestParameters",
+        "precheckPassed",
+        "approvalStatus",
+        "executionStatus",
+        "recordedAt"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "domain": { "type": "string", "minLength": 1 },
+        "actionName": { "type": "string", "minLength": 1 },
+        "idempotencyKey": { "type": "string", "minLength": 1 },
+        "actorUserId": { "type": "string", "minLength": 1 },
+        "requestParameters": { "type": "object" },
+        "precheckPassed": { "type": "boolean" },
+        "approvalStatus": { "type": "string", "enum": ["NOT_REQUIRED", "PENDING", "APPROVED", "REJECTED"] },
+        "executionStatus": {
+          "type": "string",
+          "enum": ["SUCCEEDED", "IDEMPOTENT_REPLAYED", "PENDING_APPROVAL", "REJECTED_BY_PRECHECK", "FAILED"]
+        },
+        "createdObject": {
+          "type": "object",
+          "required": ["objectType", "canonicalId"],
+          "additionalProperties": true,
+          "properties": {
+            "objectType": { "type": "string" },
+            "canonicalId": { "type": "string" }
+          }
+        },
+        "recordedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "EventFact": {
+      "type": "object",
+      "required": [
+        "domain",
+        "eventId",
+        "eventType",
+        "occurredAt",
+        "subject",
+        "relatedObjects",
+        "payload",
+        "provenance"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "domain": { "type": "string", "minLength": 1 },
+        "eventId": { "type": "string", "minLength": 1 },
+        "eventType": { "type": "string", "minLength": 1 },
+        "occurredAt": { "type": "string", "format": "date-time" },
+        "subject": {
+          "type": "object",
+          "required": ["objectType", "canonicalId"],
+          "additionalProperties": true,
+          "properties": {
+            "objectType": { "type": "string" },
+            "canonicalId": { "type": "string" }
+          }
+        },
+        "relatedObjects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["objectType", "canonicalId"],
+            "additionalProperties": true,
+            "properties": {
+              "objectType": { "type": "string" },
+              "canonicalId": { "type": "string" }
+            }
+          }
+        },
+        "payload": { "type": "object" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    }
+  }
+}

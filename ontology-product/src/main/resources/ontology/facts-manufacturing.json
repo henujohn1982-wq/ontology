@@ -1,0 +1,421 @@
+{
+  "datasetMeta": {
+    "domain": "ManufacturingMaintenance",
+    "ontologyVersion": "v2.4.0",
+    "ruleVersion": "v2.3.1",
+    "generatedAt": "2026-11-24T09:00:00Z"
+  },
+  "lines": [
+    {
+      "domain": "ManufacturingMaintenance",
+      "lineId": "L03",
+      "name": "三号装配产线",
+      "workshop": "WORKSHOP_A",
+      "status": "受阻",
+      "provenance": {
+        "sourceSystem": "MES",
+        "sourceRecordId": "LINE-L03",
+        "observedAt": "2026-11-24T08:58:00Z",
+        "freshnessStatus": "FRESH"
+      }
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "lineId": "L04",
+      "name": "四号精密加工产线",
+      "workshop": "WORKSHOP_A",
+      "status": "正常运行",
+      "provenance": {
+        "sourceSystem": "MES",
+        "sourceRecordId": "LINE-L04",
+        "observedAt": "2026-11-24T08:58:00Z",
+        "freshnessStatus": "FRESH"
+      }
+    }
+  ],
+  "equipments": [
+    {
+      "domain": "ManufacturingMaintenance",
+      "equipmentId": "E018",
+      "name": "高速加工中心-018",
+      "status": "故障停机",
+      "location": "L03",
+      "lineId": "L03",
+      "requiredCertification": "CERT-CNC-HIGH-SPEED",
+      "externalIds": {
+        "MES_ASSET_CODE": "E018",
+        "ERP_WORK_CENTER_ID": "WC-1001",
+        "EAM_EQUIPMENT_NO": "EQ-018"
+      },
+      "provenance": {
+        "sourceSystem": "MES_REALTIME",
+        "sourceRecordId": "MES-EQ-E018",
+        "observedAt": "2026-11-24T08:55:00Z",
+        "freshnessStatus": "FRESH"
+      }
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "equipmentId": "E019",
+      "name": "数控铣床-019",
+      "status": "运行中",
+      "location": "L04",
+      "lineId": "L04",
+      "requiredCertification": "CERT-CNC-MILL-L1",
+      "externalIds": {
+        "MES_ASSET_CODE": "E019",
+        "ERP_WORK_CENTER_ID": "WC-1002",
+        "EAM_EQUIPMENT_NO": "EQ-019"
+      },
+      "provenance": {
+        "sourceSystem": "MES_REALTIME",
+        "sourceRecordId": "MES-EQ-E019",
+        "observedAt": "2026-11-24T08:55:00Z",
+        "freshnessStatus": "FRESH"
+      }
+    }
+  ],
+  "productionOrders": [
+    {
+      "domain": "ManufacturingMaintenance",
+      "orderId": "O204",
+      "productId": "PRD-8801",
+      "plannedStartTime": "2026-11-24T08:00:00Z",
+      "status": "生产中",
+      "isProductionImpacting": true,
+      "equipmentId": "E018",
+      "lineId": "L03",
+      "provenance": {
+        "sourceSystem": "ERP",
+        "sourceRecordId": "ERP-PO-O204",
+        "observedAt": "2026-11-24T08:40:00Z",
+        "freshnessStatus": "FRESH"
+      }
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "orderId": "O205",
+      "productId": "PRD-8802",
+      "plannedStartTime": "2026-11-24T05:00:00Z",
+      "status": "已完成",
+      "isProductionImpacting": false,
+      "equipmentId": "E018",
+      "lineId": "L03",
+      "provenance": {
+        "sourceSystem": "ERP",
+        "sourceRecordId": "ERP-PO-O205",
+        "observedAt": "2026-11-24T08:40:00Z",
+        "freshnessStatus": "FRESH"
+      }
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "orderId": "O206",
+      "productId": "PRD-9100",
+      "plannedStartTime": "2026-11-24T08:30:00Z",
+      "status": "生产中",
+      "isProductionImpacting": false,
+      "equipmentId": "E019",
+      "lineId": "L04",
+      "provenance": {
+        "sourceSystem": "ERP",
+        "sourceRecordId": "ERP-PO-O206",
+        "observedAt": "2026-11-24T08:40:00Z",
+        "freshnessStatus": "FRESH"
+      }
+    }
+  ],
+  "engineers": [
+    {
+      "domain": "ManufacturingMaintenance",
+      "engineerId": "M007",
+      "name": "张工",
+      "active": true,
+      "certifications": ["CERT-CNC-HIGH-SPEED", "CERT-ELECTRICAL-L2"],
+      "provenance": {
+        "sourceSystem": "HR_SYSTEM",
+        "sourceRecordId": "HR-EMP-M007",
+        "observedAt": "2026-11-24T08:00:00Z",
+        "freshnessStatus": "FRESH"
+      }
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "engineerId": "M008",
+      "name": "李工",
+      "active": true,
+      "certifications": ["CERT-CNC-MILL-L1"],
+      "provenance": {
+        "sourceSystem": "HR_SYSTEM",
+        "sourceRecordId": "HR-EMP-M008",
+        "observedAt": "2026-11-24T08:00:00Z",
+        "freshnessStatus": "FRESH"
+      }
+    }
+  ],
+  "workOrders": [
+    {
+      "domain": "ManufacturingMaintenance",
+      "workOrderId": "MWO-1001",
+      "reason": "EquipmentFailure",
+      "status": "已派单",
+      "equipmentId": "E018",
+      "orderId": "O204",
+      "engineerId": "M007",
+      "idempotencyKey": "idem-mwo-o204-e018-001",
+      "provenance": {
+        "sourceSystem": "MAINTENANCE_SYS",
+        "sourceRecordId": "EAM-WO-MWO-1001",
+        "observedAt": "2026-11-24T08:59:10Z",
+        "freshnessStatus": "FRESH"
+      }
+    }
+  ],
+  "linkInstances": [
+    {
+      "domain": "ManufacturingMaintenance",
+      "linkName": "dependsOnEquipment",
+      "fromObjectType": "ProductionOrder",
+      "fromCanonicalId": "O204",
+      "toObjectType": "Equipment",
+      "toCanonicalId": "E018",
+      "isVerified": true,
+      "effectiveFrom": "2026-11-24T07:30:00Z",
+      "effectiveTo": null,
+      "sourceSystem": "ERP_MES_LINK"
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "linkName": "dependsOnEquipment",
+      "fromObjectType": "ProductionOrder",
+      "fromCanonicalId": "O205",
+      "toObjectType": "Equipment",
+      "toCanonicalId": "E018",
+      "isVerified": true,
+      "effectiveFrom": "2026-11-24T04:30:00Z",
+      "effectiveTo": null,
+      "sourceSystem": "ERP_MES_LINK"
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "linkName": "dependsOnEquipment",
+      "fromObjectType": "ProductionOrder",
+      "fromCanonicalId": "O206",
+      "toObjectType": "Equipment",
+      "toCanonicalId": "E019",
+      "isVerified": true,
+      "effectiveFrom": "2026-11-24T08:00:00Z",
+      "effectiveTo": null,
+      "sourceSystem": "ERP_MES_LINK"
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "linkName": "assignedToLine",
+      "fromObjectType": "Equipment",
+      "fromCanonicalId": "E018",
+      "toObjectType": "ProductionLine",
+      "toCanonicalId": "L03",
+      "isVerified": true,
+      "effectiveFrom": "2024-01-01T00:00:00Z",
+      "effectiveTo": null,
+      "sourceSystem": "MDM"
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "linkName": "assignedToLine",
+      "fromObjectType": "Equipment",
+      "fromCanonicalId": "E019",
+      "toObjectType": "ProductionLine",
+      "toCanonicalId": "L04",
+      "isVerified": true,
+      "effectiveFrom": "2024-01-01T00:00:00Z",
+      "effectiveTo": null,
+      "sourceSystem": "MDM"
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "linkName": "targetsEquipment",
+      "fromObjectType": "MaintenanceWorkOrder",
+      "fromCanonicalId": "MWO-1001",
+      "toObjectType": "Equipment",
+      "toCanonicalId": "E018",
+      "isVerified": true,
+      "effectiveFrom": "2026-11-24T08:59:10Z",
+      "effectiveTo": null,
+      "sourceSystem": "MAINTENANCE_SYS"
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "linkName": "relatesToOrder",
+      "fromObjectType": "MaintenanceWorkOrder",
+      "fromCanonicalId": "MWO-1001",
+      "toObjectType": "ProductionOrder",
+      "toCanonicalId": "O204",
+      "isVerified": true,
+      "effectiveFrom": "2026-11-24T08:59:10Z",
+      "effectiveTo": null,
+      "sourceSystem": "MAINTENANCE_SYS"
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "linkName": "assignedEngineer",
+      "fromObjectType": "MaintenanceWorkOrder",
+      "fromCanonicalId": "MWO-1001",
+      "toObjectType": "MaintenanceEngineer",
+      "toCanonicalId": "M007",
+      "isVerified": true,
+      "effectiveFrom": "2026-11-24T08:59:10Z",
+      "effectiveTo": null,
+      "sourceSystem": "MAINTENANCE_SYS"
+    }
+  ],
+  "ruleEvaluations": [
+    {
+      "domain": "ManufacturingMaintenance",
+      "ruleId": "EquipmentOutageImpact",
+      "ruleVersion": "v2.3.1",
+      "subjectObjectType": "ProductionOrder",
+      "subjectCanonicalId": "O204",
+      "conclusionField": "isProductionImpacting",
+      "conclusionValue": true,
+      "supportingFacts": [
+        { "objectType": "Equipment", "canonicalId": "E018", "property": "status", "value": "故障停机", "sourceSystem": "MES_REALTIME" },
+        { "objectType": "ProductionOrder", "canonicalId": "O204", "property": "status", "value": "生产中", "sourceSystem": "ERP" }
+      ],
+      "evaluatedAt": "2026-11-24T08:59:00Z"
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "ruleId": "EquipmentOutageImpact",
+      "ruleVersion": "v2.3.1",
+      "subjectObjectType": "ProductionOrder",
+      "subjectCanonicalId": "O205",
+      "conclusionField": "isProductionImpacting",
+      "conclusionValue": false,
+      "supportingFacts": [
+        { "objectType": "Equipment", "canonicalId": "E018", "property": "status", "value": "故障停机", "sourceSystem": "MES_REALTIME" },
+        { "objectType": "ProductionOrder", "canonicalId": "O205", "property": "status", "value": "已完成", "sourceSystem": "ERP" }
+      ],
+      "evaluatedAt": "2026-11-24T08:59:00Z"
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "ruleId": "EquipmentOutageImpact",
+      "ruleVersion": "v2.3.1",
+      "subjectObjectType": "ProductionOrder",
+      "subjectCanonicalId": "O206",
+      "conclusionField": "isProductionImpacting",
+      "conclusionValue": false,
+      "supportingFacts": [
+        { "objectType": "Equipment", "canonicalId": "E019", "property": "status", "value": "运行中", "sourceSystem": "MES_REALTIME" },
+        { "objectType": "ProductionOrder", "canonicalId": "O206", "property": "status", "value": "生产中", "sourceSystem": "ERP" }
+      ],
+      "evaluatedAt": "2026-11-24T08:59:00Z"
+    }
+  ],
+  "actionReceipts": [
+    {
+      "domain": "ManufacturingMaintenance",
+      "actionName": "CreateMaintenanceWorkOrder",
+      "idempotencyKey": "idem-mwo-o204-e018-001",
+      "actorUserId": "U1024",
+      "requestParameters": {
+        "equipmentId": "E018",
+        "productionOrderId": "O204",
+        "assigneeId": "M007",
+        "reason": "EquipmentFailure",
+        "idempotencyKey": "idem-mwo-o204-e018-001"
+      },
+      "precheckPassed": true,
+      "approvalStatus": "APPROVED",
+      "executionStatus": "SUCCEEDED",
+      "createdObject": {
+        "objectType": "MaintenanceWorkOrder",
+        "canonicalId": "MWO-1001"
+      },
+      "recordedAt": "2026-11-24T08:59:10Z"
+    }
+  ],
+  "events": [
+    {
+      "domain": "ManufacturingMaintenance",
+      "eventId": "EVT-20261124-085500-01",
+      "eventType": "EquipmentBreakdownDetected",
+      "occurredAt": "2026-11-24T08:55:00Z",
+      "subject": {
+        "objectType": "Equipment",
+        "canonicalId": "E018"
+      },
+      "relatedObjects": [
+        { "objectType": "ProductionLine", "canonicalId": "L03" },
+        { "objectType": "ProductionOrder", "canonicalId": "O204" }
+      ],
+      "payload": {
+        "previousStatus": "运行中",
+        "currentStatus": "故障停机",
+        "alarmCode": "ALM-SPINDLE-018",
+        "alarmMessage": "主轴过载停机"
+      },
+      "provenance": {
+        "sourceSystem": "MES_REALTIME",
+        "sourceRecordId": "MES-EVT-99812",
+        "observedAt": "2026-11-24T08:55:01Z",
+        "freshnessStatus": "FRESH"
+      }
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "eventId": "EVT-20261124-085900-02",
+      "eventType": "ProductionImpactEvaluated",
+      "occurredAt": "2026-11-24T08:59:00Z",
+      "subject": {
+        "objectType": "ProductionOrder",
+        "canonicalId": "O204"
+      },
+      "relatedObjects": [
+        { "objectType": "Equipment", "canonicalId": "E018" }
+      ],
+      "payload": {
+        "ruleId": "EquipmentOutageImpact",
+        "ruleVersion": "v2.3.1",
+        "orderStatus": "生产中",
+        "equipmentStatus": "故障停机",
+        "isProductionImpacting": true
+      },
+      "provenance": {
+        "sourceSystem": "RULE_ENGINE",
+        "sourceRecordId": "RULE-EVAL-O204-01",
+        "observedAt": "2026-11-24T08:59:00Z",
+        "freshnessStatus": "FRESH"
+      }
+    },
+    {
+      "domain": "ManufacturingMaintenance",
+      "eventId": "EVT-20261124-085910-03",
+      "eventType": "MaintenanceWorkOrderCreated",
+      "occurredAt": "2026-11-24T08:59:10Z",
+      "subject": {
+        "objectType": "MaintenanceWorkOrder",
+        "canonicalId": "MWO-1001"
+      },
+      "relatedObjects": [
+        { "objectType": "Equipment", "canonicalId": "E018" },
+        { "objectType": "ProductionOrder", "canonicalId": "O204" },
+        { "objectType": "MaintenanceEngineer", "canonicalId": "M007" }
+      ],
+      "payload": {
+        "actionName": "CreateMaintenanceWorkOrder",
+        "idempotencyKey": "idem-mwo-o204-e018-001",
+        "reason": "EquipmentFailure",
+        "workOrderStatus": "已派单",
+        "assigneeId": "M007"
+      },
+      "provenance": {
+        "sourceSystem": "MAINTENANCE_SYS",
+        "sourceRecordId": "EAM-EVT-55410",
+        "observedAt": "2026-11-24T08:59:10Z",
+        "freshnessStatus": "FRESH"
+      }
+    }
+  ]
+}

@@ -1,0 +1,315 @@
+{
+  "domain": "ManufacturingMaintenance",
+  "ontologyVersion": "v2.4.0",
+  "objects": [
+    {
+      "name": "Equipment",
+      "domain": "ManufacturingMaintenance",
+      "description": "工厂生产设备，承载加工任务并上报实时运行状态",
+      "primaryKey": "equipmentId",
+      "allowedRoles": ["PRODUCTION_SUPERVISOR", "MAINTENANCE_ENGINEER", "PLANT_MANAGER"],
+      "properties": [
+        {
+          "name": "equipmentId",
+          "type": "STRING",
+          "source": "MDM",
+          "description": "设备全局稳定标识，如 E018",
+          "values": null,
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        },
+        {
+          "name": "name",
+          "type": "STRING",
+          "source": "ASSET_DB",
+          "description": "设备名称",
+          "values": null,
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        },
+        {
+          "name": "status",
+          "type": "ENUM",
+          "source": "MES_REALTIME",
+          "description": "设备实时运行状态，区别于资产账面状态",
+          "values": ["运行中", "故障停机", "待保养", "已报废"],
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        },
+        {
+          "name": "location",
+          "type": "STRING",
+          "source": "MES_REALTIME",
+          "description": "设备所在产线或车间位置，如 L03",
+          "values": null,
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        }
+      ]
+    },
+    {
+      "name": "ProductionLine",
+      "domain": "ManufacturingMaintenance",
+      "description": "生产产线，由多台设备组成并承载排产任务",
+      "primaryKey": "lineId",
+      "allowedRoles": ["PRODUCTION_SUPERVISOR", "MAINTENANCE_ENGINEER", "PLANT_MANAGER"],
+      "properties": [
+        {
+          "name": "lineId",
+          "type": "STRING",
+          "source": "MES",
+          "description": "产线编码，如 L03",
+          "values": null,
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        },
+        {
+          "name": "name",
+          "type": "STRING",
+          "source": "MES",
+          "description": "产线名称",
+          "values": null,
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        },
+        {
+          "name": "status",
+          "type": "ENUM",
+          "source": "MES",
+          "description": "产线运行状态",
+          "values": ["正常运行", "受阻", "停产"],
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        }
+      ]
+    },
+    {
+      "name": "ProductionOrder",
+      "domain": "ManufacturingMaintenance",
+      "description": "ERP 生产排程订单",
+      "primaryKey": "orderId",
+      "allowedRoles": ["PRODUCTION_SUPERVISOR", "PLANT_MANAGER"],
+      "properties": [
+        {
+          "name": "orderId",
+          "type": "STRING",
+          "source": "ERP",
+          "description": "生产订单号，如 O204",
+          "values": null,
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        },
+        {
+          "name": "productId",
+          "type": "STRING",
+          "source": "ERP",
+          "description": "产品编码",
+          "values": null,
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        },
+        {
+          "name": "plannedStartTime",
+          "type": "DATETIME",
+          "source": "ERP",
+          "description": "计划开工时间",
+          "values": null,
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        },
+        {
+          "name": "status",
+          "type": "ENUM",
+          "source": "ERP",
+          "description": "订单状态",
+          "values": ["未开始", "生产中", "已暂停", "已完成"],
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        },
+        {
+          "name": "isProductionImpacting",
+          "type": "BOOLEAN",
+          "source": "RULE_ENGINE",
+          "description": "是否受设备故障影响（由规则推导）",
+          "values": null,
+          "category": "DERIVED",
+          "allowedRoles": ["*"]
+        }
+      ]
+    },
+    {
+      "name": "MaintenanceEngineer",
+      "domain": "ManufacturingMaintenance",
+      "description": "具备设备维修资格的工程师",
+      "primaryKey": "engineerId",
+      "allowedRoles": ["PRODUCTION_SUPERVISOR", "MAINTENANCE_ENGINEER"],
+      "properties": [
+        {
+          "name": "engineerId",
+          "type": "STRING",
+          "source": "HR_SYSTEM",
+          "description": "维修人员编号，如 M007",
+          "values": null,
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        },
+        {
+          "name": "name",
+          "type": "STRING",
+          "source": "HR_SYSTEM",
+          "description": "维修人员姓名",
+          "values": null,
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        },
+        {
+          "name": "active",
+          "type": "BOOLEAN",
+          "source": "ATTENDANCE_SYS",
+          "description": "当前是否在岗可接单",
+          "values": null,
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        },
+        {
+          "name": "certifications",
+          "type": "LIST<STRING>",
+          "source": "HR_SYSTEM",
+          "description": "持有的设备维修资质证书编码列表",
+          "values": null,
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        }
+      ]
+    },
+    {
+      "name": "MaintenanceWorkOrder",
+      "domain": "ManufacturingMaintenance",
+      "description": "维修工单",
+      "primaryKey": "workOrderId",
+      "allowedRoles": ["PRODUCTION_SUPERVISOR", "MAINTENANCE_ENGINEER"],
+      "properties": [
+        {
+          "name": "workOrderId",
+          "type": "STRING",
+          "source": "MAINTENANCE_SYS",
+          "description": "维修工单编号，如 MWO-1001",
+          "values": null,
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        },
+        {
+          "name": "reason",
+          "type": "ENUM",
+          "source": "MAINTENANCE_SYS",
+          "description": "工单创建原因",
+          "values": ["EquipmentFailure", "Preventive"],
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        },
+        {
+          "name": "status",
+          "type": "ENUM",
+          "source": "MAINTENANCE_SYS",
+          "description": "工单状态",
+          "values": ["待审批", "已派单", "维修中", "已完成", "已取消"],
+          "category": "FACT",
+          "allowedRoles": ["*"]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "name": "dependsOnEquipment",
+      "domain": "ManufacturingMaintenance",
+      "from": "ProductionOrder",
+      "to": "Equipment",
+      "cardinality": "MANY_TO_ONE",
+      "description": "生产订单所依赖的核心加工设备"
+    },
+    {
+      "name": "assignedToLine",
+      "domain": "ManufacturingMaintenance",
+      "from": "Equipment",
+      "to": "ProductionLine",
+      "cardinality": "MANY_TO_ONE",
+      "description": "设备隶属的生产产线"
+    },
+    {
+      "name": "targetsEquipment",
+      "domain": "ManufacturingMaintenance",
+      "from": "MaintenanceWorkOrder",
+      "to": "Equipment",
+      "cardinality": "MANY_TO_ONE",
+      "description": "维修工单对应的维修设备"
+    },
+    {
+      "name": "relatesToOrder",
+      "domain": "ManufacturingMaintenance",
+      "from": "MaintenanceWorkOrder",
+      "to": "ProductionOrder",
+      "cardinality": "MANY_TO_ONE",
+      "description": "维修工单关联的受影响生产订单"
+    },
+    {
+      "name": "assignedEngineer",
+      "domain": "ManufacturingMaintenance",
+      "from": "MaintenanceWorkOrder",
+      "to": "MaintenanceEngineer",
+      "cardinality": "MANY_TO_ONE",
+      "description": "维修工单指派的负责人"
+    }
+  ],
+  "rules": [
+    {
+      "ruleId": "EquipmentOutageImpact",
+      "domain": "ManufacturingMaintenance",
+      "version": "v2.3.1",
+      "description": "当关联的 Equipment.status 等于 '故障停机' 且 ProductionOrder.status 不等于 '已完成' 时，将 ProductionOrder.isProductionImpacting 判定为 true，否则为 false。"
+    }
+  ],
+  "actions": [
+    {
+      "name": "CreateMaintenanceWorkOrder",
+      "domain": "ManufacturingMaintenance",
+      "description": "为故障设备创建维修工单",
+      "requiresApproval": true,
+      "approvalRole": "SHIFT_LEADER",
+      "allowedRoles": ["PRODUCTION_SUPERVISOR"],
+      "parameters": {
+        "equipmentId": {
+          "type": "STRING",
+          "required": true,
+          "description": "目标设备标识，如 E018"
+        },
+        "productionOrderId": {
+          "type": "STRING",
+          "required": true,
+          "description": "受影响生产订单号，如 O204"
+        },
+        "assigneeId": {
+          "type": "STRING",
+          "required": true,
+          "description": "指派维修人员编号，如 M007"
+        },
+        "reason": {
+          "type": "STRING",
+          "required": true,
+          "enum": ["EquipmentFailure", "Preventive"],
+          "description": "创建原因"
+        },
+        "idempotencyKey": {
+          "type": "STRING",
+          "required": true,
+          "description": "防重放幂等键"
+        }
+      },
+      "preconditions": [
+        "ProductionOrder 必须通过 dependsOnEquipment 关联该 Equipment",
+        "Equipment.status 当前必须为 '故障停机'",
+        "MaintenanceEngineer.active 必须为 true 且具备该设备所需的维修资质"
+      ]
+    }
+  ]
+}

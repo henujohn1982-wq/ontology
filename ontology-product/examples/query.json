@@ -1,0 +1,28 @@
+{
+  "objectType": "ProductionOrder",
+  "filter": {
+    "and": [
+      {
+        "link": "equipment",
+        "property": "equipmentId",
+        "operator": "eq",
+        "value": "E018"
+      },
+      {
+        "link": "equipment",
+        "property": "status",
+        "operator": "eq",
+        "value": "故障停机"
+      },
+      {
+        "property": "status",
+        "operator": "neq",
+        "value": "已完成"
+      }
+    ]
+  },
+  "include": [
+    "equipment",
+    "productionLine"
+  ]
+}

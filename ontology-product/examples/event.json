@@ -1,0 +1,7 @@
+{
+  "eventId": "MES-E018-20261113-001",
+  "equipmentId": "E018",
+  "occurredAt": "2026-11-13T10:30:00Z",
+  "estimatedRecoveryTime": "2026-11-13T14:00:00Z",
+  "description": "主轴报警，设备故障停机"
+}

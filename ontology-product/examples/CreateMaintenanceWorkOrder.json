@@ -1,0 +1,11 @@
+{
+  "action": "CreateMaintenanceWorkOrder",
+  "equipmentId": "E018",
+  "productionOrderId": "O204",
+  "assigneeId": "M007",
+  "reason": "EquipmentFailure",
+  "repairPlan": "停机隔离与挂牌；检查主轴及报警日志；更换故障部件；试运行并经生产负责人验收。维修完成前禁止恢复生产。",
+  "estimatedRecoveryTime": "2026-11-13T14:00:00Z",
+  "eventId": "MES-E018-20261113-001",
+  "idempotencyKey": "CreateMaintenanceWorkOrder-e018-001"
+}

@@ -3,8 +3,7 @@ package com.example.ontology;
 import static com.example.ontology.Model.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.example.ontology.service.common.AuthorizeService;
-import com.example.ontology.service.common.WorkflowTemplateService;
+import com.example.ontology.common.AuthorizeService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.nio.file.*;

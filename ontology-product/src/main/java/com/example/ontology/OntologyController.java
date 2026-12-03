@@ -2,9 +2,9 @@ package com.example.ontology;
 
 import static com.example.ontology.Model.*;
 
-import com.example.ontology.service.common.AuthorizeService;
-import com.example.ontology.service.common.RuntimeService;
-import com.example.ontology.service.common.OrderService;
+import com.example.ontology.common.AuthorizeService;
+import com.example.ontology.common.RuntimeService;
+import com.example.ontology.common.OrderService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

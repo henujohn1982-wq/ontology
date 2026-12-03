@@ -186,29 +186,7 @@ public class FactModel {
             boolean qualified
     ) {}
 
-    public static record FactsDataset(
-            Map<String, Object> datasetMeta,
-            List<ProductionLineFact> lines,
-            List<EquipmentFact> equipments,
-            List<ProductionOrderFact> productionOrders,
-            List<LinkInstanceFact> linkInstances,
-            List<RuleEvaluationFact> ruleEvaluations
-    ) {}
 
-    /**
-     * 业务查询意图依据事实及推导结果
-     * @param order
-     * @param equipment
-     * @param productionLine
-     * @param ruleEvaluation
-     */
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    public static record EnrichedOrderResult(
-            ProductionOrderFact order,
-            EquipmentFact equipment,
-            ProductionLineFact productionLine,
-            RuleEvaluationFact ruleEvaluation
-    ) {}
 
 
 

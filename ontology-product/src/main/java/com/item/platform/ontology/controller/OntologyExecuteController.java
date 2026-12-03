@@ -18,10 +18,6 @@ public class OntologyExecuteController {
     @Autowired
     private OntologyQueryService ontologyQueryService;
     @Autowired
-    private OntologyQueryService assemblyService;
-    @Autowired
-    private RuleEvaluationService ruleEvaluationService;
-    @Autowired
     private OntologyActionExecutionService ontologyActionExecutionService;
     @Autowired
     private OntologyActionCallbackService ontologyActionCallbackService;
@@ -32,7 +28,7 @@ public class OntologyExecuteController {
     @PostMapping("/composite/query")
     public ResponseEntity<List<RuleEvaluationOutcome>> generateQuery(
             @RequestBody UserRequest request) {
-        List<RuleEvaluationOutcome> result = ontologyContextService.intentAnalysis(request);
+        List<RuleEvaluationOutcome> result = ontologyContextService.intentQuery(request);
         return ResponseEntity.ok(result);
     }
 

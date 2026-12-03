@@ -26,27 +26,21 @@ public class OntologyQueryService extends  Baseservice{
     @Autowired
     private OntologyRepository ontologyRepository;
     @Autowired
+    private OntologyFactService ontologyFactService;
+    @Autowired
     private  OntologyGraphQueryService graphQueryService;
 
     public OntologySchema queryAvailableDefinitions(String domain, List<String> userRoles) {
         return ontologyRepository.queryAvailableDefinitions(domain,userRoles);
     }
-    public FactSnapshot loadFactSnapshot(OntologySchema ontologySchema,List<String> userRoles) {
-        return ontologyRepository.loadFactSnapshot(ontologySchema,userRoles);
-    }
-
     /**
      * 校验逻辑查询请求 -> 解析关联与过滤 -> 组装主对象、关联对象与关系边
      */
-    public List<LogicalQueryFactResult> validateAndAssemble(LogicalQuery query, UserRequest userRequest) {
-        List<String> userRoles = userRequest.getPrincipal() != null && userRequest.getPrincipal().getRoles() != null
-                ? userRequest.getPrincipal().getRoles()
-                : Collections.emptyList();
-        OntologySchema  ontologySchema= queryAvailableDefinitions(userRequest.getTaskContext().getDomain(),userRoles);
+    public List<LogicalQueryFactResult> graphQuery(OntologySchema  ontologySchema,LogicalQuery query,List<String> userRoles) {
         validateQueryRequest(ontologySchema, query, userRoles.getFirst());
         Map<String, LinkSchema> linkDefMap = getLinkSchemaMap(ontologySchema);
 
-        FactSnapshot factSnapshot = loadFactSnapshot(ontologySchema,userRoles);
+        FactSnapshot factSnapshot = ontologyFactService.loadFactSnapshot(ontologySchema,userRoles);
         Map<String, Map<String, AssembledBusinessObject>> activeFactStore = factSnapshot.factStore();
         List<AssembledLinkRelation> activeVerifiedLinks = factSnapshot.verifiedLinks();
 
@@ -145,8 +139,4 @@ public class OntologyQueryService extends  Baseservice{
             }
         }
     }
-
-
-
-
 }

@@ -24,8 +24,6 @@ public class OntologyStepExecuteController {
     @Autowired
     private OntologyQueryService ontologyQueryService;
     @Autowired
-    private OntologyQueryService assemblyService;
-    @Autowired
     private RuleEvaluationService ruleEvaluationService;
     @Autowired
     private OntologyActionExecutionService ontologyActionExecutionService;
@@ -59,16 +57,9 @@ public class OntologyStepExecuteController {
      */
     @PostMapping("/assemble")
     public List<LogicalQueryFactResult> assemble(@RequestBody LogicalQuery query) {
-        // 实际生产中可从 SecurityContext 提取当前登录用户与角色
-        UserRequest userRequest = new UserRequest();
-        UserRequest.Principal principal = new UserRequest.Principal();
-        principal.setRoles(java.util.List.of("PRODUCTION_SUPERVISOR"));
-        userRequest.setPrincipal(principal);
-
-        UserRequest.TaskContext taskContext = new UserRequest.TaskContext();
-        taskContext.setDomain("ManufacturingMaintenance");
-        userRequest.setTaskContext(taskContext);
-        return assemblyService.validateAndAssemble(query, userRequest);
+        List<String> userRoles = List.of("PRODUCTION_SUPERVISOR");
+        OntologySchema ontologySchema = ontologyQueryService.queryAvailableDefinitions(Baseservice.DEFAULT_DOMAIN, List.of("PRODUCTION_SUPERVISOR"));
+        return ontologyQueryService.graphQuery(ontologySchema,query, userRoles);
     }
     /**
      * 第四步：按规则判断，并保留依据,结果中包括事实和结论

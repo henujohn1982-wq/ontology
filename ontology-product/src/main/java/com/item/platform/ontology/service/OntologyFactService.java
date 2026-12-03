@@ -40,6 +40,9 @@ public class OntologyFactService {
         OntologySchema ontologySchema = ontologyRepository.queryAvailableDefinitions(domain,userRoles);
         factSnapshot = ontologyRepository.loadFactSnapshot(ontologySchema,userRoles);
     }
+    public FactSnapshot loadFactSnapshot(OntologySchema ontologySchema,List<String> userRoles) {
+        return ontologyRepository.loadFactSnapshot(ontologySchema,userRoles);
+    }
     public Optional<AssembledBusinessObject> findObject(String objectType, String canonicalId) {
         if (objectType == null || canonicalId == null) {
             return Optional.empty();

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.item.platform.mapper.DatasourceMapper">
-  <resultMap id="Equipment" type="com.item.platform.Model$Equipment">
+  <resultMap id="Equipment" type="com.item.platform.common.model.models$Equipment">
     <constructor>
       <arg column="equipmentId" javaType="string"/>
       <arg column="name" javaType="string"/>
@@ -21,7 +21,7 @@
       coalesce(n.productionLineId, line.lineId) AS productionLineId
     ORDER BY n.equipmentId
   </select>
-  <resultMap id="ProductionOrder" type="com.item.platform.Model$ProductionOrder">
+  <resultMap id="ProductionOrder" type="com.item.platform.common.model.models$ProductionOrder">
     <constructor>
       <arg column="orderId" javaType="string"/>
       <arg column="productId" javaType="string"/>
@@ -45,7 +45,7 @@
       n.durationMinutes AS durationMinutes
     ORDER BY n.orderId
   </select>
-  <resultMap id="MaintenanceEngineer" type="com.item.platform.Model$MaintenanceEngineer">
+  <resultMap id="MaintenanceEngineer" type="com.item.platform.common.model.models$MaintenanceEngineer">
     <constructor>
       <arg column="engineerId" javaType="string"/>
       <arg column="name" javaType="string"/>
@@ -62,7 +62,7 @@
       coalesce(n.certifications, n.certification, []) AS certifications
     ORDER BY n.engineerId
   </select>
-  <resultMap id="FaultEvent" type="com.item.platform.Model$FaultEvent">
+  <resultMap id="FaultEvent" type="com.item.platform.common.model.models$FaultEvent">
     <constructor>
       <arg column="eventId" javaType="string"/>
       <arg column="eventType" javaType="string"/>
@@ -88,7 +88,7 @@
       e.source AS source, coalesce(e.eventDescription, e.description) AS description
     ORDER BY e.occurredAt DESC
   </select>
-  <resultMap id="CaseAction" type="com.item.platform.Model$ActionRequest">
+  <resultMap id="CaseAction" type="com.item.platform.common.model.models$ActionRequest">
     <constructor>
       <arg column="action" javaType="string"/>
       <arg column="equipmentId" javaType="string"/>
@@ -122,7 +122,7 @@
     ORDER BY action
     LIMIT 3
   </select>
-  <resultMap id="MaintenanceWorkOrder" type="com.item.platform.Model$MaintenanceWorkOrder">
+  <resultMap id="MaintenanceWorkOrder" type="com.item.platform.common.model.models$MaintenanceWorkOrder">
     <constructor>
       <arg column="workOrderId" javaType="string"/>
       <arg column="status" javaType="string"/>

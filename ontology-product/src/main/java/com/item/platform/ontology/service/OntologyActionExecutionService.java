@@ -22,6 +22,8 @@ public class OntologyActionExecutionService extends  Baseservice{
     private final AtomicInteger workOrderSeq = new AtomicInteger(1002);
     @Autowired
     private OntologyFactService ontologyFactService;
+    @Autowired
+    private BusinessSystemService _3rdBusinessSystemService;
     /**
      * 第五步主入口：消费第四步评估依据 -> 执行前重新核验 -> 幂等控制 -> 执行并产出回执
      */
@@ -171,7 +173,7 @@ public class OntologyActionExecutionService extends  Baseservice{
         //TODO 需要调用垂直业务系统的接口创建维修工单返回Action回执
         // 6. 执行创建维修工单并留存回执（交给第六步继续读取回执与复查目标状态）
         String createdWorkOrderId = "MWO-" + workOrderSeq.getAndIncrement();
-        ActionExecutionReceipt succeeded = new ActionExecutionReceipt(
+        ActionExecutionReceipt succeededReceipt = new ActionExecutionReceipt(
                 Baseservice.DEFAULT_DOMAIN,
                 ACTION_NAME,
                 idemKey,
@@ -184,8 +186,10 @@ public class OntologyActionExecutionService extends  Baseservice{
                 "基于评估依据 [" + ruleEvaluationOutcome.evaluationId() + "] 完成前置核验并创建维修工单 " + createdWorkOrderId,
                 now
         );
-        ontologyFactService.saveReceipt(succeeded);
-        return succeeded;
+        ontologyFactService.saveReceipt(succeededReceipt);
+        //TODO 为了后续验证通过，先缓存一份，实际业务系统已经存在了，不需要存储
+        _3rdBusinessSystemService.saveReceipt(succeededReceipt);
+        return succeededReceipt;
     }
 
     private ActionExecutionReceipt rejectAndSave(

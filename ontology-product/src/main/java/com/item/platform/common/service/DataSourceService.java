@@ -1,7 +1,7 @@
 package com.item.platform.common.service;
 
-import com.item.platform.Model.*;
 import com.item.platform.mapper.DatasourceMapper;
+import com.item.platform.common.model.models.*;
 import java.util.List;
 import java.util.function.Supplier;
 import org.springframework.stereotype.Service;

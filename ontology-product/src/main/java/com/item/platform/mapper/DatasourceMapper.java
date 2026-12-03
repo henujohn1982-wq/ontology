@@ -1,10 +1,10 @@
 package com.item.platform.mapper;
 
-import com.item.platform.Model.*;
 import java.time.Instant;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import com.item.platform.common.model.models.*;
 
 /** 查询和更新 Neo4j 业务对象。 */
 @Mapper

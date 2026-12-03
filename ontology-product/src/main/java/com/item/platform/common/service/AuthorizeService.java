@@ -1,6 +1,6 @@
 package com.item.platform.common.service;
 
-import com.item.platform.Model;
+import com.item.platform.common.model.models.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -16,7 +16,7 @@ public class AuthorizeService {
   }
 
   /** 校验调用者是否有权访问指定设备所属产线。 */
-  public void scope(String actor, Model.Equipment equipment) {
+  public void scope(String actor, Equipment equipment) {
     if (!"L03".equals(equipment.productionLineId())) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "设备不在授权产线");
     }

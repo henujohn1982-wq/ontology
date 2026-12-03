@@ -2,6 +2,7 @@ package com.item.platform.ontology.service;
 
 import com.item.platform.dto.logical.RuleEvaluationOutcome.*;
 import com.item.platform.model.ResultModel.*;
+import com.item.platform.util.JsonUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -19,17 +20,15 @@ import java.util.concurrent.CopyOnWriteArrayList;
 @Slf4j
 public class BusinessSystemService {
     private final Map<String, ActionExecutionReceipt> receiptStore = new ConcurrentHashMap<>();
-    private final List<RuleEvaluationRecord> ruleEvaluationStore = new CopyOnWriteArrayList<>();
-    public void saveRuleEvaluation(RuleEvaluationRecord record) {
-        if (record != null) {
-            ruleEvaluationStore.add(record);
-        }
-    }
-
     public Optional<ActionExecutionReceipt> findReceiptByIdempotencyKey(String idempotencyKey) {
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
             return Optional.empty();
         }
         return Optional.ofNullable(receiptStore.get(idempotencyKey));
+    }
+    public void saveReceipt(ActionExecutionReceipt receipt) {
+        if (receipt != null) {
+            receiptStore.put(receipt.idempotencyKey(), receipt);//本体运行时事实数据层存一份回执
+        }
     }
 }

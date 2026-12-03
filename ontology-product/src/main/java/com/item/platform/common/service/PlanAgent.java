@@ -1,9 +1,9 @@
 package com.item.platform.common.service;
 
-import static com.item.platform.Model.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.item.platform.common.model.models.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;

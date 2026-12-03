@@ -1,6 +1,6 @@
 package com.item.platform.common.service;
 
-import static com.item.platform.Model.*;
+import com.item.platform.common.model.models.*;
 
 import java.time.Instant;
 import java.util.*;

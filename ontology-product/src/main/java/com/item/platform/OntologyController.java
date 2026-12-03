@@ -1,6 +1,6 @@
 package com.item.platform;
 
-import static com.item.platform.Model.*;
+import com.item.platform.common.model.models.*;
 
 import com.item.platform.common.service.AuthorizeService;
 import com.item.platform.common.service.RuntimeService;

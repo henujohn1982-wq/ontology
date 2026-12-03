@@ -30,6 +30,7 @@ public class OntologyFactService {
     private BaseOntologyRepository.FactSnapshot factSnapshot;
     private Map<String, Map<String, AssembledBusinessObject>> activeFactStore;
     private List<AssembledLinkRelation> activeVerifiedLinks;
+    private final Map<String, ActionExecutionReceipt> receiptStore = new ConcurrentHashMap<>();
 
     @PostConstruct
     public  void loadSnapshot(){
@@ -57,7 +58,7 @@ public class OntologyFactService {
         if (receipt != null) {
             //TODO 后续需要持久化到数据库
             log.info("保存回执，用于审计、解释和防重放，回执信息：\n {}", JsonUtils.toJson(receipt));
-//            receiptStore.put(receipt.idempotencyKey(), receipt);
+            receiptStore.put(receipt.idempotencyKey(), receipt);//本体运行时事实数据层存一份回执
         }
     }
 

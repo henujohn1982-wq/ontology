@@ -1,0 +1,16 @@
+package com.example.ontology.manufacturing.request;
+
+import com.example.ontology.dto.logical.RuleEvaluationOutcome;
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record ActionExecuteRequest(
+    RuleEvaluationOutcome evaluationOutcome,// 第四步产出的评估结果与支撑依据
+    String assigneeId,                      // 指派维修工程师 ID，如 M007
+    String reason,                          // 可选，默认 EquipmentFailure
+    String idempotencyKey,                  // 幂等键
+    String actorUserId,                     // 操作人 ID
+    String actorRole,                       // 操作人角色，如 PRODUCTION_SUPERVISOR
+    boolean approvalGranted                 // 是否已完成审批（SHIFT_LEADER）
+){}
+

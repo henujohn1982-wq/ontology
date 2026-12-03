@@ -3,6 +3,7 @@ package com.example.ontology.manufacturing.service;
 
 import com.example.ontology.dto.logical.LogicalQuery;
 import com.example.ontology.dto.logical.LogicalQueryFactResult;
+import com.example.ontology.dto.logical.RuleEvaluationOutcome;
 import com.example.ontology.manufacturing.repository.MemoryOntologyRepository;
 import com.example.ontology.model.OntologySchema;
 import com.example.ontology.request.UserRequest;
@@ -29,6 +30,8 @@ public class OntologyContextService {
     private OntologyLLMQueryService intentQueryervice;
     @Autowired
     private OntologyQueryAssemblyService assemblyService;
+    @Autowired
+    private RuleEvaluationService ruleEvaluationService;
 
 
     /**
@@ -83,7 +86,7 @@ public class OntologyContextService {
      * @param userRequest
      * @return
      */
-    public List<LogicalQueryFactResult>  intentAnalysis(UserRequest userRequest){
+    public List<RuleEvaluationOutcome>  intentAnalysis(UserRequest userRequest){
         String domain = userRequest.getTaskContext().getDomain();
         List<String> roles = (userRequest.getPrincipal() != null && userRequest.getPrincipal().getRoles() != null)
                 ? userRequest.getPrincipal().getRoles()
@@ -92,6 +95,7 @@ public class OntologyContextService {
         OntologySchema ontologySchema = ontologyQueryService.queryAvailableDefinitions(domain,roles);
         LogicalQuery query = intentQueryervice.generateLogicalQuery(ontologySchema,roles,userQuery);
         log.info("LogicalQuery :{}", JsonUtils.toJson(query));
-        return assemblyService.validateAndAssemble(query, userRequest);
+        List<LogicalQueryFactResult>  assembledResults=  assemblyService.validateAndAssemble(query, userRequest);
+        return ruleEvaluationService.evaluateAndRetain(ontologySchema,assembledResults);
     }
 }

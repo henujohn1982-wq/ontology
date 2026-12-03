@@ -1,6 +1,7 @@
 package com.example.ontology.manufacturing.controller;
 
 import com.example.ontology.dto.logical.*;
+import com.example.ontology.manufacturing.request.ActionExecuteRequest;
 import com.example.ontology.manufacturing.service.*;
 import com.example.ontology.model.FactModel;
 import com.example.ontology.model.OntologySchema;
@@ -40,14 +41,16 @@ public class ProductOrderOntologyController {
 
     @Autowired
     private RuleEvaluationService ruleEvaluationService;
+    @Autowired
+    private OntologyActionExecutionService ontologyActionExecutionService;
 
     /**
      * 用户意图查询
      */
     @PostMapping("/composite/query")
-    public ResponseEntity<List<LogicalQueryFactResult>> generateQuery(
+    public ResponseEntity<List<RuleEvaluationOutcome>> generateQuery(
             @RequestBody UserRequest request) {
-        List<LogicalQueryFactResult>  result = ontologyContextService.intentAnalysis(request);
+        List<RuleEvaluationOutcome> result = ontologyContextService.intentAnalysis(request);
         return ResponseEntity.ok(result);
     }
 
@@ -165,6 +168,13 @@ public class ProductOrderOntologyController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @PostMapping("/action/execute")
+    public ActionExecutionReceipt executeWithBasis(@RequestBody ActionExecuteRequest actionRequest) {
+        OntologySchema ontologySchema = ontologyQueryService.queryAvailableDefinitions(Baseservice.DEFAULT_DOMAIN,List.of("PRODUCTION_SUPERVISOR"));
+        return ontologyActionExecutionService.executeFromEvaluationBasis(ontologySchema,actionRequest);
+    }
+
+
     /**
      * 第五步：执行前重新核验 Action
      * 运行时必须查询事实数据对请求参数和当前事实状态做严格的前置条件核验
@@ -176,6 +186,11 @@ public class ProductOrderOntologyController {
         return workOrderPrecheckService.precheck(request);
     }
 
+    /**
+     * 第六步：读取真实回执并核验目标
+     * @param request
+     * @return
+     */
     @PostMapping("/execute-and-verify")
     public TransitionResponse executeAndVerify(@RequestBody CreateMaintenanceWorkOrderRequest request) {
         ActionExecutionReceipt receipt = step5Executor.executeWithPrecheck(request);

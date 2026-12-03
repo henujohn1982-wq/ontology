@@ -68,7 +68,7 @@ public class MemoryOntologyRepository extends BaseOntologyRepository {
                 .properties(filteredProps)
                 .build();
     }
-    public FactSnapshot loadFactSnapshot(OntologySchema ontologySchema) throws  IOException{
+    public LogicalQueryFactResult.FactSnapshot loadFactSnapshot(OntologySchema ontologySchema) throws  IOException{
         try (InputStream factsIn = new ClassPathResource("ontology/facts-manufacturing.json").getInputStream()) {
             JsonNode factsRoot = objectMapper.readTree(factsIn);
             Map<String, Map<String, LogicalQueryFactResult.AssembledBusinessObject>> dbFactStore = new LinkedHashMap<>();
@@ -77,7 +77,7 @@ public class MemoryOntologyRepository extends BaseOntologyRepository {
             dbFactStore.put("ProductionLine", loadObjectFacts(factsRoot, "lines", "ProductionLine", "lineId"));
             dbFactStore.put("MaintenanceEngineer", loadObjectFacts(factsRoot, "engineers", "MaintenanceEngineer", "engineerId"));
             dbFactStore.put("MaintenanceWorkOrder", loadObjectFacts(factsRoot, "workOrders", "MaintenanceWorkOrder", "workOrderId"));
-            return new FactSnapshot(dbFactStore, loadVerifiedLinks(factsRoot));
+            return new LogicalQueryFactResult.FactSnapshot(dbFactStore, loadVerifiedLinks(factsRoot));
 
         }
     }

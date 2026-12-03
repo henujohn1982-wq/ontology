@@ -50,4 +50,10 @@ public record LogicalQueryFactResult(
             boolean isVerified,
             String sourceSystem
     ) {}
+
+
+    public record FactSnapshot(
+            Map<String, Map<String, AssembledBusinessObject>> factStore,
+            List<AssembledLinkRelation> verifiedLinks
+    ) {}
 }

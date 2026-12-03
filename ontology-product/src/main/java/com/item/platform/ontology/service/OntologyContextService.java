@@ -29,7 +29,7 @@ public class OntologyContextService {
     @Autowired
     private OntologyLLMQueryService intentQueryervice;
     @Autowired
-    private OntologyQueryAssemblyService assemblyService;
+    private OntologyQueryService assemblyService;
     @Autowired
     private RuleEvaluationService ruleEvaluationService;
 

@@ -26,14 +26,14 @@ public class Neo4jOntologyFactRepository extends BaseOntologyRepository {
     private final ObjectMapper objectMapper = new ObjectMapper();
     @Autowired
     private  Neo4jClient neo4jClient;
-    public FactSnapshot loadFactSnapshotFromNeo4j(OntologySchema ontologySchema) {
+    public LogicalQueryFactResult.FactSnapshot loadFactSnapshotFromNeo4j(OntologySchema ontologySchema) {
         Map<String, Map<String, LogicalQueryFactResult.AssembledBusinessObject>> dbFactStore = new LinkedHashMap<>();
         dbFactStore.put("ProductionOrder", loadObjectFactsFromNeo4j("ProductionOrder", "orderId"));
         dbFactStore.put("Equipment", loadObjectFactsFromNeo4j("Equipment", "equipmentId"));
         dbFactStore.put("ProductionLine", loadObjectFactsFromNeo4j("ProductionLine", "lineId"));
         dbFactStore.put("MaintenanceEngineer", loadObjectFactsFromNeo4j("MaintenanceEngineer", "engineerId"));
         dbFactStore.put("MaintenanceWorkOrder", loadObjectFactsFromNeo4j("MaintenanceWorkOrder", "workOrderId"));
-        return new FactSnapshot(dbFactStore, loadVerifiedLinksFromNeo4j(ontologySchema));
+        return new LogicalQueryFactResult.FactSnapshot(dbFactStore, loadVerifiedLinksFromNeo4j(ontologySchema));
     }
 
     /**

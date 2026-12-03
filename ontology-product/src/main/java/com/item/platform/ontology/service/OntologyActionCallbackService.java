@@ -158,7 +158,7 @@ public class OntologyActionCallbackService {
             }
 
             if (equipmentId != null && !equipmentId.isBlank()) {
-                BaseOntologyRepository.FactSnapshot snapshot = ontologyFactService.getFactSnapshot();
+                FactSnapshot snapshot = ontologyFactService.getFactSnapshot();
                 boolean linkStillVerified = snapshot.verifiedLinks().stream()
                         .anyMatch((AssembledLinkRelation l) -> "dependsOnEquipment".equals(l.linkName())
                                 && orderId.equals(l.fromCanonicalId())

@@ -45,8 +45,5 @@ public class BaseOntologyRepository {
         }
         return new LogicalQueryFactResult.ProvenanceMeta(sourceSystem, sourceRecordId, observedAt, freshnessStatus);
     }
-    public record FactSnapshot(
-            Map<String, Map<String, LogicalQueryFactResult.AssembledBusinessObject>> factStore,
-            List<LogicalQueryFactResult.AssembledLinkRelation> verifiedLinks
-    ) {}
+
 }

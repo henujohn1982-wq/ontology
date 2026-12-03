@@ -4,6 +4,7 @@ import com.item.platform.model.LogicalQueryFactResult.*;
 import com.item.platform.ontology.repository.BaseOntologyRepository;
 import com.item.platform.model.OntologySchema;
 import com.item.platform.model.ActionReceipt.*;
+import com.item.platform.ontology.repository.OntologyRepository;
 import com.item.platform.util.JsonUtils;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.annotation.PostConstruct;
@@ -26,9 +27,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @Getter
 public class OntologyFactService {
     @Autowired
-    private OntologyQueryService ontologyQueryService;
-    private BaseOntologyRepository.FactSnapshot factSnapshot;
-    private Map<String, Map<String, AssembledBusinessObject>> activeFactStore;
+    private OntologyRepository ontologyRepository;
+    private FactSnapshot factSnapshot;
+    private final Map<String, Map<String, AssembledBusinessObject>> activeFactStore = new ConcurrentHashMap<>();;
     private List<AssembledLinkRelation> activeVerifiedLinks;
     private final Map<String, ActionExecutionReceipt> receiptStore = new ConcurrentHashMap<>();
 
@@ -36,10 +37,8 @@ public class OntologyFactService {
     public  void loadSnapshot(){
         String domain = Baseservice.DEFAULT_DOMAIN;
         List<String> userRoles =List.of("PRODUCTION_SUPERVISOR");
-        OntologySchema ontologySchema = ontologyQueryService.queryAvailableDefinitions(domain,userRoles);
-        factSnapshot = ontologyQueryService.loadFactSnapshotFromNeo4j(ontologySchema);
-        activeFactStore = factSnapshot.factStore();
-        activeVerifiedLinks = factSnapshot.verifiedLinks();
+        OntologySchema ontologySchema = ontologyRepository.queryAvailableDefinitions(domain,userRoles);
+        factSnapshot = ontologyRepository.loadFactSnapshot(ontologySchema,userRoles);
     }
     public Optional<AssembledBusinessObject> findObject(String objectType, String canonicalId) {
         if (objectType == null || canonicalId == null) {

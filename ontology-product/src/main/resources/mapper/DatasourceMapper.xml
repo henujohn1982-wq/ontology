@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.example.ontology.mapper.DatasourceMapper">
-  <resultMap id="Equipment" type="com.example.ontology.Model$Equipment">
+<mapper namespace="com.item.platform.mapper.DatasourceMapper">
+  <resultMap id="Equipment" type="com.item.platform.Model$Equipment">
     <constructor>
       <arg column="equipmentId" javaType="string"/>
       <arg column="name" javaType="string"/>
@@ -21,11 +21,11 @@
       coalesce(n.productionLineId, line.lineId) AS productionLineId
     ORDER BY n.equipmentId
   </select>
-  <resultMap id="ProductionOrder" type="com.example.ontology.Model$ProductionOrder">
+  <resultMap id="ProductionOrder" type="com.item.platform.Model$ProductionOrder">
     <constructor>
       <arg column="orderId" javaType="string"/>
       <arg column="productId" javaType="string"/>
-      <arg column="plannedStartTime" javaType="java.time.Instant" typeHandler="com.example.ontology.mapper.type.Neo4jInstantTypeHandler"/>
+      <arg column="plannedStartTime" javaType="java.time.Instant" typeHandler="com.item.platform.mapper.type.Neo4jInstantTypeHandler"/>
       <arg column="status" javaType="string"/>
       <arg column="equipmentId" javaType="string"/>
       <arg column="durationMinutes" javaType="_int"/>
@@ -45,12 +45,12 @@
       n.durationMinutes AS durationMinutes
     ORDER BY n.orderId
   </select>
-  <resultMap id="MaintenanceEngineer" type="com.example.ontology.Model$MaintenanceEngineer">
+  <resultMap id="MaintenanceEngineer" type="com.item.platform.Model$MaintenanceEngineer">
     <constructor>
       <arg column="engineerId" javaType="string"/>
       <arg column="name" javaType="string"/>
-      <arg column="active" javaType="_boolean" typeHandler="com.example.ontology.mapper.type.Neo4jBooleanTypeHandler"/>
-      <arg column="certifications" javaType="java.util.List" typeHandler="com.example.ontology.mapper.type.Neo4jStringListTypeHandler"/>
+      <arg column="active" javaType="_boolean" typeHandler="com.item.platform.mapper.type.Neo4jBooleanTypeHandler"/>
+      <arg column="certifications" javaType="java.util.List" typeHandler="com.item.platform.mapper.type.Neo4jStringListTypeHandler"/>
     </constructor>
   </resultMap>
   <select id="selectMaintenanceEngineers" resultMap="MaintenanceEngineer">
@@ -62,13 +62,13 @@
       coalesce(n.certifications, n.certification, []) AS certifications
     ORDER BY n.engineerId
   </select>
-  <resultMap id="FaultEvent" type="com.example.ontology.Model$FaultEvent">
+  <resultMap id="FaultEvent" type="com.item.platform.Model$FaultEvent">
     <constructor>
       <arg column="eventId" javaType="string"/>
       <arg column="eventType" javaType="string"/>
       <arg column="equipmentId" javaType="string"/>
-      <arg column="occurredAt" javaType="java.time.Instant" typeHandler="com.example.ontology.mapper.type.Neo4jInstantTypeHandler"/>
-      <arg column="estimatedRecoveryTime" javaType="java.time.Instant" typeHandler="com.example.ontology.mapper.type.Neo4jInstantTypeHandler"/>
+      <arg column="occurredAt" javaType="java.time.Instant" typeHandler="com.item.platform.mapper.type.Neo4jInstantTypeHandler"/>
+      <arg column="estimatedRecoveryTime" javaType="java.time.Instant" typeHandler="com.item.platform.mapper.type.Neo4jInstantTypeHandler"/>
       <arg column="source" javaType="string"/>
       <arg column="description" javaType="string"/>
     </constructor>
@@ -88,7 +88,7 @@
       e.source AS source, coalesce(e.eventDescription, e.description) AS description
     ORDER BY e.occurredAt DESC
   </select>
-  <resultMap id="CaseAction" type="com.example.ontology.Model$ActionRequest">
+  <resultMap id="CaseAction" type="com.item.platform.Model$ActionRequest">
     <constructor>
       <arg column="action" javaType="string"/>
       <arg column="equipmentId" javaType="string"/>
@@ -96,7 +96,7 @@
       <arg column="assigneeId" javaType="string"/>
       <arg column="reason" javaType="string"/>
       <arg column="repairPlan" javaType="string"/>
-      <arg column="estimatedRecoveryTime" javaType="java.time.Instant" typeHandler="com.example.ontology.mapper.type.Neo4jInstantTypeHandler"/>
+      <arg column="estimatedRecoveryTime" javaType="java.time.Instant" typeHandler="com.item.platform.mapper.type.Neo4jInstantTypeHandler"/>
       <arg column="eventId" javaType="string"/>
       <arg column="idempotencyKey" javaType="string"/>
     </constructor>
@@ -116,13 +116,13 @@
     coalesce(a.assigneeId, w.assigneeId, m.engineerId) AS assigneeId,
     coalesce(a.reason, w.reason) AS reason,
     coalesce(a.repairPlan, w.repairPlan) AS repairPlan,
-    #{estimatedRecoveryTime,jdbcType=VARCHAR,typeHandler=com.example.ontology.mapper.type.Neo4jInstantTypeHandler} AS estimatedRecoveryTime,
+    #{estimatedRecoveryTime,jdbcType=VARCHAR,typeHandler=com.item.platform.mapper.type.Neo4jInstantTypeHandler} AS estimatedRecoveryTime,
     a.eventId AS eventId,
     a.idempotencyKey AS idempotencyKey
     ORDER BY action
     LIMIT 3
   </select>
-  <resultMap id="MaintenanceWorkOrder" type="com.example.ontology.Model$MaintenanceWorkOrder">
+  <resultMap id="MaintenanceWorkOrder" type="com.item.platform.Model$MaintenanceWorkOrder">
     <constructor>
       <arg column="workOrderId" javaType="string"/>
       <arg column="status" javaType="string"/>
@@ -132,7 +132,7 @@
       <arg column="reason" javaType="string"/>
       <arg column="repairPlan" javaType="string"/>
       <arg column="eventId" javaType="string"/>
-      <arg column="createdAt" javaType="java.time.Instant" typeHandler="com.example.ontology.mapper.type.Neo4jInstantTypeHandler"/>
+      <arg column="createdAt" javaType="java.time.Instant" typeHandler="com.item.platform.mapper.type.Neo4jInstantTypeHandler"/>
     </constructor>
   </resultMap>
   <select id="selectWorkOrders" resultMap="MaintenanceWorkOrder">
@@ -157,8 +157,8 @@
   </select>
   <insert id="insertFaultEvent">
     CREATE (:FaultEvent {eventId: #{eventId}, equipmentId: #{equipmentId},
-      occurredAt: datetime(#{occurredAt,typeHandler=com.example.ontology.mapper.type.Neo4jInstantTypeHandler}),
-      estimatedRecoveryTime: datetime(#{estimatedRecoveryTime,typeHandler=com.example.ontology.mapper.type.Neo4jInstantTypeHandler}),
+      occurredAt: datetime(#{occurredAt,typeHandler=com.item.platform.mapper.type.Neo4jInstantTypeHandler}),
+      estimatedRecoveryTime: datetime(#{estimatedRecoveryTime,typeHandler=com.item.platform.mapper.type.Neo4jInstantTypeHandler}),
       eventType: #{eventType,jdbcType=VARCHAR}, source: #{source,jdbcType=VARCHAR},
       description: #{description}})
   </insert>
@@ -168,12 +168,12 @@
   </update>
   <update id="updateOrderStart">
     MATCH (n:ProductionOrder {orderId: #{id}})
-    SET n.plannedStartTime = datetime(#{start,typeHandler=com.example.ontology.mapper.type.Neo4jInstantTypeHandler})
+    SET n.plannedStartTime = datetime(#{start,typeHandler=com.item.platform.mapper.type.Neo4jInstantTypeHandler})
   </update>
   <insert id="insertWorkOrder">
     CREATE (:MaintenanceWorkOrder {workOrderId: #{workOrderId}, status: #{status},
       equipmentId: #{equipmentId}, productionOrderId: #{productionOrderId}, assigneeId: #{assigneeId},
       reason: #{reason}, repairPlan: #{repairPlan}, eventId: #{eventId},
-      createdAt: datetime(#{createdAt,typeHandler=com.example.ontology.mapper.type.Neo4jInstantTypeHandler})})
+      createdAt: datetime(#{createdAt,typeHandler=com.item.platform.mapper.type.Neo4jInstantTypeHandler})})
   </insert>
 </mapper>

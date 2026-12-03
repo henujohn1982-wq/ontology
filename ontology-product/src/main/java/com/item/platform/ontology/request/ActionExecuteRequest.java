@@ -1,6 +1,6 @@
 package com.item.platform.ontology.request;
 
-import com.item.platform.dto.logical.RuleEvaluationOutcome;
+import com.item.platform.model.RuleEvaluationOutcome;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**

@@ -1,4 +1,4 @@
-package com.item.platform.dto.logical;
+package com.item.platform.model;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonInclude;

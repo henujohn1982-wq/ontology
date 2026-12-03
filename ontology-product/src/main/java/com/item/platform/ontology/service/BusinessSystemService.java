@@ -1,16 +1,12 @@
 package com.item.platform.ontology.service;
 
-import com.item.platform.dto.logical.RuleEvaluationOutcome.*;
-import com.item.platform.model.ResultModel.*;
-import com.item.platform.util.JsonUtils;
+import com.item.platform.model.ActionReceipt.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * 垂直业务系统代理类

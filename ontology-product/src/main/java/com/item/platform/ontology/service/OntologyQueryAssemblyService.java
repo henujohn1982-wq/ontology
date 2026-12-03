@@ -1,8 +1,8 @@
 package com.item.platform.ontology.service;
 
-import com.item.platform.dto.logical.LogicalQueryFactResult;
-import com.item.platform.dto.logical.LogicalQueryFactResult.*;
-import com.item.platform.dto.logical.LogicalQuery;
+import com.item.platform.model.LogicalQueryFactResult;
+import com.item.platform.model.LogicalQueryFactResult.*;
+import com.item.platform.model.LogicalQuery;
 import static com.item.platform.util.CollectionUtils.safeList;
 
 import com.item.platform.ontology.repository.BaseOntologyRepository;

@@ -14,9 +14,6 @@ import java.util.List;
 @Service
 public class OntologyQueryService {
     @Autowired
-    private OntologyLLMQueryService ontologyLLMQueryService;
-
-    @Autowired
     private Neo4jOntologySchemaRepository ontologySchemaRepository;
 
     @Autowired

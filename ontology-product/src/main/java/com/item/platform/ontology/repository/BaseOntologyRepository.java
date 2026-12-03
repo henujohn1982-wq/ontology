@@ -1,6 +1,6 @@
 package com.item.platform.ontology.repository;
 
-import com.item.platform.dto.logical.LogicalQueryFactResult;
+import com.item.platform.model.LogicalQueryFactResult;
 import org.springframework.stereotype.Repository;
 
 import java.util.LinkedHashMap;

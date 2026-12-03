@@ -1,6 +1,6 @@
 package com.item.platform.ontology.service;
 
-import com.item.platform.dto.logical.LogicalQuery;
+import com.item.platform.model.LogicalQuery;
 import com.item.platform.model.OntologySchema;
 import com.item.platform.model.OntologySchema.*;
 import com.item.platform.common.service.LLMService;

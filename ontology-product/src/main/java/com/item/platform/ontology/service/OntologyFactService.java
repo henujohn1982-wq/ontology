@@ -1,9 +1,9 @@
 package com.item.platform.ontology.service;
 
-import com.item.platform.dto.logical.LogicalQueryFactResult.*;
+import com.item.platform.model.LogicalQueryFactResult.*;
 import com.item.platform.ontology.repository.BaseOntologyRepository;
 import com.item.platform.model.OntologySchema;
-import com.item.platform.model.ResultModel.*;
+import com.item.platform.model.ActionReceipt.*;
 import com.item.platform.util.JsonUtils;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.annotation.PostConstruct;

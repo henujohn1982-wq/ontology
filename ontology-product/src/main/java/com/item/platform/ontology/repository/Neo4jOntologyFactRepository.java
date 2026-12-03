@@ -1,6 +1,6 @@
 package com.item.platform.ontology.repository;
 
-import com.item.platform.dto.logical.LogicalQueryFactResult;
+import com.item.platform.model.LogicalQueryFactResult;
 import com.item.platform.model.OntologySchema;
 import com.item.platform.model.OntologySchema.*;
 import com.fasterxml.jackson.databind.ObjectMapper;

@@ -1,9 +1,9 @@
 package com.item.platform.ontology.service;
 
-import com.item.platform.dto.logical.LogicalQueryFactResult;
-import com.item.platform.dto.logical.LogicalQueryFactResult.*;
-import com.item.platform.dto.logical.RuleEvaluationOutcome;
-import com.item.platform.dto.logical.RuleEvaluationOutcome.*;
+import com.item.platform.model.LogicalQueryFactResult;
+import com.item.platform.model.LogicalQueryFactResult.*;
+import com.item.platform.model.RuleEvaluationOutcome;
+import com.item.platform.model.RuleEvaluationOutcome.*;
 import com.item.platform.model.OntologySchema;
 import com.item.platform.model.OntologySchema.*;
 import org.springframework.stereotype.Service;

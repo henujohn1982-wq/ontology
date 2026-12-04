@@ -7,14 +7,10 @@ import com.item.platform.model.LogicalQuery;
 import com.item.platform.ontology.repository.*;
 import com.item.platform.model.OntologySchema;
 import com.item.platform.model.OntologySchema.*;
-import com.item.platform.request.UserRequest;
 import com.item.platform.util.CollectionUtils;
-import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -38,15 +34,13 @@ public class OntologyQueryService extends  Baseservice{
      */
     public List<LogicalQueryFactResult> graphQuery(OntologySchema  ontologySchema,LogicalQuery query,List<String> userRoles) {
         validateQueryRequest(ontologySchema, query, userRoles.getFirst());
-        Map<String, LinkSchema> linkDefMap = getLinkSchemaMap(ontologySchema);
-
         FactSnapshot factSnapshot = ontologyFactService.loadFactSnapshot(ontologySchema,userRoles);
         Map<String, Map<String, AssembledBusinessObject>> activeFactStore = factSnapshot.factStore();
-        List<AssembledLinkRelation> activeVerifiedLinks = factSnapshot.verifiedLinks();
 
         String objectType = query.objectType();
         Map<String, AssembledBusinessObject>  businessObjects= activeFactStore.getOrDefault(objectType, Map.of());
 
+        Map<String, LinkSchema> linkDefMap = getLinkSchemaMap(ontologySchema);
         List<LogicalQueryFactResult> results = new ArrayList<>();
         //以指定类型的业务对象为起点通过边找相关的业务对象和边
         for (AssembledBusinessObject primaryBusinessObject : businessObjects.values()) {
@@ -90,8 +84,9 @@ public class OntologyQueryService extends  Baseservice{
             if (query.filter().or() != null) allConds.addAll(query.filter().or());
         }
         Map<String, LinkSchema> linkDefMap = getLinkSchemaMap(ontologySchema);
+
         for (LogicalQuery.FilterCondition cond : allConds) {
-            if (!ALLOWED_OPERATORS.contains(cond.operator())) {
+            if (!OntologyGraphQueryService.ALLOWED_OPERATORS.contains(cond.operator())) {
                 throw new IllegalArgumentException("不支持的操作符: " + cond.operator());
             }
 

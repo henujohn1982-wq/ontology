@@ -1,23 +1,42 @@
 package com.item.platform.model;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.item.platform.model.LogicalQueryFactResult.*;
 
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 规则评估结果
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record RuleEvaluationOutcome(
+public record RuleEvaluationResult(
+        /**
+         * 评估ID
+         */
         String evaluationId,
         String ruleId,
         String ruleVersion,
+//        String domain,
+//        String ruleType,
         String targetObjectType,
         String targetCanonicalId,
+        /**
+         * 衍生属性
+         */
         String derivedProperty,
+        /**
+         * 衍生属性值
+         */
         Object derivedValue,
         boolean matched,
+//        String expressionUsed,
+        /**
+         * 说明
+         */
         String explanation,
-        List<SupportingFactEvidence> supportingFacts,
+        List<SupportingFactEvidence> supportingFacts,//referencedFacts
         LogicalQueryFactResult.AssembledLinkRelation verifiedLink,
-        LogicalQueryFactResult.AssembledBusinessObject enrichedPrimaryObject,
+        AssembledBusinessObject enrichedPrimaryObject,
         String evaluatedAt
 ) {
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -35,6 +54,7 @@ public record RuleEvaluationOutcome(
     ) {}
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SupportingFactEvidence(
+//            String referencePath,       // 如 primary.status、related.Equipment.status
             String objectType,
             String canonicalId,
             Map<String, Object> observedAttributes,

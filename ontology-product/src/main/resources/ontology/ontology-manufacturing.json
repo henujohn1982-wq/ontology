@@ -266,7 +266,43 @@
       "ruleId": "EquipmentOutageImpact",
       "domain": "ManufacturingMaintenance",
       "version": "v2.3.1",
-      "description": "当关联的 Equipment.status 等于 '故障停机' 且 ProductionOrder.status 不等于 '已完成' 时，将 ProductionOrder.isProductionImpacting 判定为 true，否则为 false。"
+      "description": "当关联的 Equipment.status 等于 '故障停机' 且 ProductionOrder.status 不等于 '已完成' 时，将 ProductionOrder.isProductionImpacting 判定为 true，否则为 false。",
+      "enabled": true,
+      "priority": 10,
+      "ruleType": "DERIVATION",
+      "targetObjectTypes": [
+        "ProductionOrder"
+      ],
+      "requiredLinks": [
+        "dependsOnEquipment"
+      ],
+      "requiredRelatedObjectTypes": [
+        "Equipment"
+      ],
+      "requiredPrimaryAttributes": [
+        "status"
+      ],
+      "requiredRelatedAttributes": {
+        "Equipment": [
+          "status"
+        ]
+      },
+      "derivedProperty": "isProductionImpacting",
+      "derivedValueType": "BOOLEAN",
+      "conditionExpression": "related.Equipment.status == '故障停机' && primary.status != '已完成'",
+      "onTrueValue": true,
+      "onFalseValue": false,
+      "requireVerifiedLink": true,
+      "freshnessPolicy": {
+        "warnOnStale": true,
+        "blockOnExpired": false
+      },
+      "allowedRoles": [
+        "PRODUCTION_SUPERVISOR",
+        "SHIFT_LEADER",
+        "MAINTENANCE_ENGINEER",
+        "SYSTEM_ADMIN"
+      ]
     }
   ],
   "actions": [

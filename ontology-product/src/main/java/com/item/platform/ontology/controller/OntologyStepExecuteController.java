@@ -67,9 +67,9 @@ public class OntologyStepExecuteController {
      * @return
      */
     @PostMapping("/evaluate-outage-impact")
-    public List<RuleEvaluationOutcome> evaluate(@RequestBody List<LogicalQueryFactResult> assembledResults) {
+    public List<GenericRuleEvaluationOutcome> evaluate(@RequestBody List<LogicalQueryFactResult> assembledResults) {
         OntologySchema ontologySchema =ontologyQueryService.queryAvailableDefinitions(Baseservice.DEFAULT_DOMAIN,List.of("PRODUCTION_SUPERVISOR"));
-        return ruleEvaluationService.evaluateAndRetain(ontologySchema,assembledResults);
+        return ruleEvaluationService.ruleEvaluate(ontologySchema,assembledResults);
     }
     /**
      * 第五步：执行action

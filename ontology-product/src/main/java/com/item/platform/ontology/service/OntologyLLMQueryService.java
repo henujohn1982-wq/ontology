@@ -21,8 +21,6 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class OntologyLLMQueryService {
-
-    private static final Set<String> ALLOWED_OPERATORS = Set.of("eq", "neq", "in", "gt", "lt");
     private static final Pattern JSON_CODE_BLOCK = Pattern.compile("\\A```(?:json)?\\h*\\R(.*?)\\R```\\z",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     private final ObjectMapper objectMapper = new ObjectMapper();

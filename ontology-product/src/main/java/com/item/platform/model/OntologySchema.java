@@ -1,6 +1,7 @@
 package com.item.platform.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 
@@ -44,21 +45,83 @@ public record OntologySchema(
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record LinkSchema(
             String name,
-            String from,
-            String to,
+            String from,//fromObjectType
+            String to,//toObjectType
             String domain,
-            String cardinality,
+            String cardinality,// ONE_TO_ONE | MANY_TO_ONE | ONE_TO_MANY | MANY_TO_MANY
             String description
     ) {}
 
     @Builder
     @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record RuleSchema(
             String ruleId,
             String version,
             String domain,
-            String description
-    ) {}
+            String description,
+            Boolean enabled,
+            Integer priority,
+            String ruleType,
+            List<String> targetObjectTypes,
+            List<String> requiredLinks,
+            List<String> requiredRelatedObjectTypes,
+            List<String> requiredPrimaryAttributes,
+            Map<String, List<String>> requiredRelatedAttributes,
+            String derivedProperty,
+            String derivedValueType,
+            String conditionExpression,
+            Object onTrueValue,
+            Object onFalseValue,
+            Boolean requireVerifiedLink,
+            FreshnessPolicy freshnessPolicy,
+            List<String> allowedRoles
+    ) {
+        @JsonIgnoreProperties(ignoreUnknown = true)
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public record FreshnessPolicy(
+                Boolean warnOnStale,
+                Boolean blockOnExpired
+        ) {}
+
+        public boolean isEnabledOrDefault() {
+            return enabled == null || enabled;
+        }
+
+        public int priorityOrDefault() {
+            return priority != null ? priority : 100;
+        }
+
+        public boolean requireVerifiedLinkOrDefault() {
+            return requireVerifiedLink == null || requireVerifiedLink;
+        }
+
+        public List<String> targetObjectTypesOrDefault() {
+            return (targetObjectTypes == null || targetObjectTypes.isEmpty())
+                    ? List.of("*")
+                    : targetObjectTypes;
+        }
+
+        public List<String> requiredLinksOrDefault() {
+            return requiredLinks != null ? requiredLinks : List.of();
+        }
+
+        public List<String> requiredRelatedObjectTypesOrDefault() {
+            return requiredRelatedObjectTypes != null ? requiredRelatedObjectTypes : List.of();
+        }
+
+        public List<String> requiredPrimaryAttributesOrDefault() {
+            return requiredPrimaryAttributes != null ? requiredPrimaryAttributes : List.of();
+        }
+
+        public Map<String, List<String>> requiredRelatedAttributesOrDefault() {
+            return requiredRelatedAttributes != null ? requiredRelatedAttributes : Map.of();
+        }
+
+        public List<String> allowedRolesOrDefault() {
+            return allowedRoles != null ? allowedRoles : List.of("*");
+        }
+    }
 
     @Builder
     @JsonIgnoreProperties(ignoreUnknown = true)

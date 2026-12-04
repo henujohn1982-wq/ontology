@@ -12,12 +12,13 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class OntologyGraphQueryService {
+    public static final Set<String> ALLOWED_OPERATORS = Set.of("eq", "neq", "in", "gt", "lt");
     /**
      * 按边进行图搜索
-     * @param linkDefMap
-     * @param query
-     * @param primaryBusinessObject
-     * @param factSnapshot
+     * @param linkDefMap OntologySchema中Link关系缓存
+     * @param query  语义查询
+     * @param primaryBusinessObject 根目录对象
+     * @param factSnapshot  事实集合
      * @return
      */
     public LogicalQueryFactResult graphQuery(Map<String, OntologySchema.LinkSchema> linkDefMap, LogicalQuery query,
@@ -27,11 +28,9 @@ public class OntologyGraphQueryService {
         Set<String> includeLinks = (query.include() != null && !query.include().isEmpty())
                 ? new HashSet<>(query.include())
                 : null;
-        Map<String, Map<String, LogicalQueryFactResult.AssembledBusinessObject>> activeFactStore = factSnapshot.factStore();
-        List<LogicalQueryFactResult.AssembledLinkRelation> activeVerifiedLinks = factSnapshot.verifiedLinks();
-        GraphExpansion initialExpansion = expandGraph(primaryBusinessObject, includeLinks, maxDepth, activeFactStore, activeVerifiedLinks);
+        GraphExpansion initialExpansion = expandGraph(factSnapshot,primaryBusinessObject, includeLinks, maxDepth);
         boolean includeLinkInstances = query.includeLinkInstances() == null || query.includeLinkInstances();
-        if (!matchesFilter(linkDefMap,query.filter(), primaryBusinessObject, initialExpansion.relatedObjects(), initialExpansion.links())) {
+        if (!matchesFilter(linkDefMap,query.filter(), primaryBusinessObject, initialExpansion)) {
             return null;
         }
         return new LogicalQueryFactResult(
@@ -43,21 +42,20 @@ public class OntologyGraphQueryService {
     }
     /**
      * 2. 沿已验证的 linkInstances 展开关联业务对象与关系边 <br>
-     * 从一个主对象出发，沿着“已核验且有效”的关系边，按广度优先遍历把关联对象和关联边收集出来，最后打包成 TraversalBundle 返回
+     * 从一个主对象出发，沿着“已核验且有效”的关系边，按广度优先遍历把关联对象和关联边收集出来，最后打包成 GraphExpansion 返回
      * @param start 开始节点
      * @param firstHopLinks
      * @param maxDepth  搜索深度
-     * @param activeFactStore 有效的对象集合
-     * @param activeVerifiedLinks 有效的边
      * @return
      */
-    private GraphExpansion expandGraph(
+    private GraphExpansion expandGraph(LogicalQueryFactResult.FactSnapshot factSnapshot,
             LogicalQueryFactResult.AssembledBusinessObject start,
             Set<String> firstHopLinks,
-            int maxDepth,
-            Map<String, Map<String, LogicalQueryFactResult.AssembledBusinessObject>> activeFactStore,
-            List<LogicalQueryFactResult.AssembledLinkRelation> activeVerifiedLinks
+            int maxDepth
     ) {
+        Map<String, Map<String, LogicalQueryFactResult.AssembledBusinessObject>> activeFactStore = factSnapshot.factStore();
+        List<LogicalQueryFactResult.AssembledLinkRelation> activeVerifiedLinks = factSnapshot.verifiedLinks();
+
         //遍历到的关联业务对象
         List<LogicalQueryFactResult.AssembledBusinessObject> related = new ArrayList<>();
         //遍历到的关系边
@@ -113,16 +111,17 @@ public class OntologyGraphQueryService {
      * 按查询条件校验主对象及其已展开的关联对象是否命中。
      * @param filter 过滤器
      * @param primary 目标主对象
-     * @param relatedObjects 扩展的对象
-     * @param links  扩展的边
+     * GraphExpansion 图搜索后的节点和边
      * @return
      */
     private boolean matchesFilter(Map<String, OntologySchema.LinkSchema> linkDefMap ,
                                   LogicalQuery.FilterGroup filter,
-                                  LogicalQueryFactResult.AssembledBusinessObject primary,
-                                  List<LogicalQueryFactResult.AssembledBusinessObject> relatedObjects,
-                                  List<LogicalQueryFactResult.AssembledLinkRelation> links
+                                  LogicalQueryFactResult.AssembledBusinessObject primary,GraphExpansion initialExpansion
+
     ) {
+
+        List<LogicalQueryFactResult.AssembledBusinessObject> relatedObjects = initialExpansion.relatedObjects;
+        List<LogicalQueryFactResult.AssembledLinkRelation> links = initialExpansion.links;
         // 未传过滤条件时，默认当前主对象命中。
         if (filter == null) {
             return true;
@@ -169,14 +168,14 @@ public class OntologyGraphQueryService {
     ) {
         Object actualValue;
         if (cond.link() == null || cond.link().isBlank()) {
-            // 未指定 link 时，直接在主对象属性中取值。
+            // 未指定 link 时，主对象属性过滤。
             actualValue = primary.attributes().get(cond.property());
         } else {
             // 指定 link 时，先定位从主对象出发且关系名匹配的目标对象 id。
-//            LinkSchema linkDef = linkDefMap.get(cond.link());
             if (linkSchema == null) {
                 return false;
             }
+            //找到指定名称的边指向的目标属性
             Set<String> targetIds = links.stream()
                     .filter(e -> cond.link().equals(e.linkName())
                             && primary.objectType().equals(e.fromObjectType())

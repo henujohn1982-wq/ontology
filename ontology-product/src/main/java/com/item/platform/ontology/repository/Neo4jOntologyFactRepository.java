@@ -26,13 +26,23 @@ public class Neo4jOntologyFactRepository extends BaseOntologyRepository {
     private final ObjectMapper objectMapper = new ObjectMapper();
     @Autowired
     private  Neo4jClient neo4jClient;
+
+    /**
+     * 添加ontologySchema和fact
+     * @param ontologySchema
+     * @return
+     */
     public LogicalQueryFactResult.FactSnapshot loadFactSnapshotFromNeo4j(OntologySchema ontologySchema) {
         Map<String, Map<String, LogicalQueryFactResult.AssembledBusinessObject>> dbFactStore = new LinkedHashMap<>();
-        dbFactStore.put("ProductionOrder", loadObjectFactsFromNeo4j("ProductionOrder", "orderId"));
-        dbFactStore.put("Equipment", loadObjectFactsFromNeo4j("Equipment", "equipmentId"));
-        dbFactStore.put("ProductionLine", loadObjectFactsFromNeo4j("ProductionLine", "lineId"));
-        dbFactStore.put("MaintenanceEngineer", loadObjectFactsFromNeo4j("MaintenanceEngineer", "engineerId"));
-        dbFactStore.put("MaintenanceWorkOrder", loadObjectFactsFromNeo4j("MaintenanceWorkOrder", "workOrderId"));
+        for (ObjectSchema objectSchema : ontologySchema.objects()){
+            dbFactStore.put(objectSchema.name(),loadObjectFactsFromNeo4j(objectSchema.name(),objectSchema.primaryKey()));
+        }
+
+//        dbFactStore.put("ProductionOrder", loadObjectFactsFromNeo4j("ProductionOrder", "orderId"));
+//        dbFactStore.put("Equipment", loadObjectFactsFromNeo4j("Equipment", "equipmentId"));
+//        dbFactStore.put("ProductionLine", loadObjectFactsFromNeo4j("ProductionLine", "lineId"));
+//        dbFactStore.put("MaintenanceEngineer", loadObjectFactsFromNeo4j("MaintenanceEngineer", "engineerId"));
+//        dbFactStore.put("MaintenanceWorkOrder", loadObjectFactsFromNeo4j("MaintenanceWorkOrder", "workOrderId"));
         return new LogicalQueryFactResult.FactSnapshot(dbFactStore, loadVerifiedLinksFromNeo4j(ontologySchema));
     }
 
@@ -62,6 +72,12 @@ public class Neo4jOntologyFactRepository extends BaseOntologyRepository {
         }
         return result;
     }
+
+    /**
+     * 加载对象之间的边
+     * @param ontologySchema
+     * @return
+     */
     private List<LogicalQueryFactResult.AssembledLinkRelation> loadVerifiedLinksFromNeo4j(OntologySchema ontologySchema) {
         List<LogicalQueryFactResult.AssembledLinkRelation> linksFromNodes = loadVerifiedLinksFromLinkInstanceNodes();
         if (!linksFromNodes.isEmpty()) {

@@ -40,6 +40,13 @@ public class OntologyFactService {
         OntologySchema ontologySchema = ontologyRepository.queryAvailableDefinitions(domain,userRoles);
         factSnapshot = ontologyRepository.loadFactSnapshot(ontologySchema,userRoles);
     }
+
+    /**
+     * 加载数据事实
+     * @param ontologySchema
+     * @param userRoles
+     * @return
+     */
     public FactSnapshot loadFactSnapshot(OntologySchema ontologySchema,List<String> userRoles) {
         return ontologyRepository.loadFactSnapshot(ontologySchema,userRoles);
     }

@@ -1,7 +1,7 @@
 package com.item.platform.ontology.service;
 import com.item.platform.model.LogicalQueryFactResult.*;
-import com.item.platform.model.RuleEvaluationOutcome;
-import com.item.platform.model.RuleEvaluationOutcome.*;
+import com.item.platform.model.RuleEvaluationResult;
+import com.item.platform.model.RuleEvaluationResult.*;
 import com.item.platform.ontology.request.ActionExecuteRequest;
 import com.item.platform.model.OntologySchema.*;
 import com.item.platform.model.OntologySchema;
@@ -29,7 +29,7 @@ public class OntologyActionExecutionService extends  Baseservice{
      */
     public ActionExecutionReceipt executeFromEvaluationBasis(OntologySchema ontologySchema,ActionExecuteRequest actionRequest) {
         String now = Instant.now().toString();
-        RuleEvaluationOutcome ruleEvaluationOutcome = actionRequest.evaluationOutcome();
+        RuleEvaluationResult ruleEvaluationOutcome = actionRequest.evaluationOutcome();
 
         String orderId = extractOrderId(ruleEvaluationOutcome);
         String equipmentId = extractEquipmentId(ruleEvaluationOutcome);
@@ -216,13 +216,13 @@ public class OntologyActionExecutionService extends  Baseservice{
         return rejected;
     }
 
-    private String extractOrderId(RuleEvaluationOutcome basis) {
+    private String extractOrderId(RuleEvaluationResult basis) {
         if (basis == null) return null;
         if ("ProductionOrder".equals(basis.targetObjectType()) && basis.targetCanonicalId() != null) {
             return basis.targetCanonicalId();
         }
         if (basis.supportingFacts() != null) {
-            for (RuleEvaluationOutcome.SupportingFactEvidence ev : basis.supportingFacts()) {
+            for (RuleEvaluationResult.SupportingFactEvidence ev : basis.supportingFacts()) {
                 if ("ProductionOrder".equals(ev.objectType()) && ev.canonicalId() != null) {
                     return ev.canonicalId();
                 }
@@ -231,7 +231,7 @@ public class OntologyActionExecutionService extends  Baseservice{
         return null;
     }
 
-    private String extractEquipmentId(RuleEvaluationOutcome basis) {
+    private String extractEquipmentId(RuleEvaluationResult basis) {
         if (basis == null) return null;
         if (basis.verifiedLink() != null && basis.verifiedLink().toCanonicalId() != null) {
             return basis.verifiedLink().toCanonicalId();

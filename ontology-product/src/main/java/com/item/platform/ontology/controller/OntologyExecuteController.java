@@ -26,9 +26,10 @@ public class OntologyExecuteController {
      * 用户意图查询
      */
     @PostMapping("/composite/query")
-    public ResponseEntity<List<RuleEvaluationOutcome>> generateQuery(
+    public ResponseEntity<List<GenericRuleEvaluationOutcome>> generateQuery(
             @RequestBody UserRequest request) {
-        List<RuleEvaluationOutcome> result = ontologyContextService.intentQuery(request);
+//        List<RuleEvaluationResult> result = ontologyContextService.intentQuery(request);
+        List<GenericRuleEvaluationOutcome> result = ontologyContextService.genericQuery(request);
         return ResponseEntity.ok(result);
     }
 

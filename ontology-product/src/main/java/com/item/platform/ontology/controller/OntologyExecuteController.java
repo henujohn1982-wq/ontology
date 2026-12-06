@@ -42,10 +42,12 @@ public class OntologyExecuteController {
      */
     @PostMapping("/action/execute")
     public ActionReceipt.ActionReceiptVerificationResult executeWithBasis(@RequestBody ActionExecuteRequest actionRequest) {
-        OntologySchema ontologySchema = ontologyQueryService.queryAvailableDefinitions(Baseservice.DEFAULT_DOMAIN, List.of("PRODUCTION_SUPERVISOR"));
-        ActionReceipt.ActionExecutionReceipt receipt = ontologyActionExecutionService.executeFromEvaluationBasis(ontologySchema, actionRequest);
-        ActionReceipt.ActionReceiptVerificationResult verifyResult = ontologyActionCallbackService.verifyReceipt(receipt);
-        return verifyResult;
+        List<String> userRoles = List.of("PRODUCTION_SUPERVISOR");
+        OntologySchema ontologySchema = ontologyQueryService.queryAvailableDefinitions(Baseservice.DEFAULT_DOMAIN, userRoles);
+        ontologyActionExecutionService.executeFromEvaluationBasis(ontologySchema,userRoles, actionRequest);
+        ActionReceipt.ActionExecutionReceipt receipt = ontologyActionExecutionService.executeFromEvaluationBasis(ontologySchema, userRoles,actionRequest);
+        ActionReceipt.ActionReceiptVerificationResult verifyResult = ontologyActionCallbackService.verifyReceipt(ontologySchema,userRoles,receipt);
+        return null;
     }
 
 }

@@ -62,6 +62,7 @@ public class OntologyQueryService extends  Baseservice{
                 .collect(Collectors.toMap(LinkSchema::name, l -> l));
     }
 
+
     /**
      * 1. 元模型与角色权限校验
      */

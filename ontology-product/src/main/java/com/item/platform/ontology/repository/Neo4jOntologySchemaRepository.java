@@ -1,8 +1,7 @@
 package com.item.platform.ontology.repository;
 
-import com.item.platform.model.OntologySchema.*;
 import com.item.platform.model.OntologySchema;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.item.platform.model.OntologySchema.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +21,6 @@ import static com.item.platform.util.StringUtils.*;
 @Repository
 @RequiredArgsConstructor
 public class Neo4jOntologySchemaRepository extends BaseOntologyRepository {
-    private final ObjectMapper objectMapper = new ObjectMapper();
     @Autowired
     private  Neo4jClient neo4jClient;
 
@@ -352,6 +350,8 @@ public class Neo4jOntologySchemaRepository extends BaseOntologyRepository {
         List<ActionSchema> actions = new ArrayList<>();
         for (Map<String, Object> row : rows) {
             Map<String, Object> paramsMap = parseJsonMap(toStringOrNull(row.get("parametersJson")));
+            List<ActionParameterSchema> parameters = toActionParameterSchemas(paramsMap);
+            List<PreconditionSchema> preconditions = toPreconditionSchemas(row.get("preconditions"));
             boolean requiresApproval = Boolean.TRUE.equals(row.get("requiresApproval"));
 
             actions.add(ActionSchema.builder()
@@ -361,10 +361,88 @@ public class Neo4jOntologySchemaRepository extends BaseOntologyRepository {
                     .requiresApproval(requiresApproval)
                     .approvalRole(toStringOrNull(row.get("approvalRole")))
                     .allowedRoles(toStringList(row.get("allowedRoles")))
-                    .parameters(paramsMap)
-                    .preconditions(toStringList(row.get("preconditions")))
+                    .parameters(parameters)
+                    .preconditions(preconditions)
                     .build());
         }
         return actions;
+    }
+
+    /** 将参数定义 Map 转换为 ActionParameterSchema 列表。 */
+    private List<ActionParameterSchema> toActionParameterSchemas(Map<String, Object> paramsMap) {
+        if (paramsMap == null || paramsMap.isEmpty()) {
+            return List.of();
+        }
+
+        List<ActionParameterSchema> parameters = new ArrayList<>();
+        for (Map.Entry<String, Object> entry : paramsMap.entrySet()) {
+            if (entry.getKey() == null || entry.getKey().isBlank()) {
+                continue;
+            }
+
+            Map<String, Object> parameterSpec = toMutableMap(entry.getValue());
+            if (parameterSpec.isEmpty()) {
+                log.warn("忽略无效的 Action 参数定义, name={}, value={}", entry.getKey(), entry.getValue());
+                continue;
+            }
+
+            parameters.add(new ActionParameterSchema(
+                    entry.getKey(),
+                    toStringOrNull(parameterSpec.get("type")),
+                    toBooleanOrNull(parameterSpec.get("required")),
+                    toStringList(parameterSpec.get("enum")),
+                    toObjectList(parameterSpec.get("allowedValues")),
+                    parameterSpec.get("defaultValue"),
+                    toStringOrNull(parameterSpec.get("fromBasisPath"))
+            ));
+        }
+        return parameters;
+    }
+
+    /** 将 Neo4j 中的前置条件定义转换为 PreconditionSchema 列表。 */
+    private List<PreconditionSchema> toPreconditionSchemas(Object rawPreconditions) {
+        if (!(rawPreconditions instanceof List<?> rawList) || rawList.isEmpty()) {
+            return List.of();
+        }
+
+        List<PreconditionSchema> preconditions = new ArrayList<>();
+        for (Object item : rawList) {
+            if (item instanceof Map<?, ?> rawMap) {
+                Map<String, Object> preconditionMap = new LinkedHashMap<>();
+                rawMap.forEach((key, value) -> preconditionMap.put(String.valueOf(key), value));
+                preconditions.add(new PreconditionSchema(
+                        toStringOrNull(preconditionMap.get("code")),
+                        toStringOrNull(preconditionMap.get("expression")),
+                        toStringOrNull(preconditionMap.get("errorMessage")),
+                        toBooleanOrNull(preconditionMap.get("blocking"))
+                ));
+                continue;
+            }
+
+            String expression = toStringOrNull(item);
+            if (expression != null && !expression.isBlank()) {
+                preconditions.add(new PreconditionSchema(null, expression, null, true));
+            }
+        }
+        return preconditions;
+    }
+
+    /** 安全读取布尔值，无法识别时返回 null。 */
+    private Boolean toBooleanOrNull(Object value) {
+        if (value instanceof Boolean booleanValue) {
+            return booleanValue;
+        }
+        if (value instanceof String text && !text.isBlank()) {
+            return Boolean.parseBoolean(text);
+        }
+        return null;
+    }
+
+    /** 将任意 List 值转换为对象列表，保留原始元素类型。 */
+    private List<Object> toObjectList(Object value) {
+        if (value instanceof List<?> rawList) {
+            return new ArrayList<>(rawList);
+        }
+        return List.of();
     }
 }

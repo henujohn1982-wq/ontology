@@ -11,19 +11,19 @@ public class ActionReceipt {
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ActionExecutionReceipt(
-            String domain,
             String actionName,
             String idempotencyKey,
             String actorUserId,
-            Map<String, Object> requestParameters,
+//            Map<String, Object> requestParameters,
+            LogicalQueryFactResult.ProvenanceMeta provenance,
             boolean precheckPassed,
             String approvalStatus,     // NOT_REQUIRED, PENDING, APPROVED, REJECTED
             String executionStatus,    // SUCCEEDED, IDEMPOTENT_REPLAYED, PENDING_APPROVAL, REJECTED_BY_PRECHECK, FAILED
-            CreatedObjectRef createdObject,
+            BusinessObject createdObject,
             String detailMessage,
             String recordedAt
     ) {}
-    public record CreatedObjectRef(
+    public record BusinessObject(
             String objectType,
             String canonicalId
     ) {}

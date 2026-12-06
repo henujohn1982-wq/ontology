@@ -49,7 +49,7 @@ public class Neo4jOntologyFactRepository extends BaseOntologyRepository {
     /**
      * 按现有 AssembledBusinessObject 结构从 Neo4j 节点属性还原业务对象，并补齐 provenance。
      */
-    private Map<String, LogicalQueryFactResult.AssembledBusinessObject> loadObjectFactsFromNeo4j(String objectType, String pkField) {
+    public Map<String, LogicalQueryFactResult.AssembledBusinessObject> loadObjectFactsFromNeo4j(String objectType, String pkField) {
         String cypher = """
                 MATCH (n:`%s`)
                 RETURN properties(n) AS props

@@ -150,11 +150,6 @@
       n.repairPlan AS repairPlan, eventId, toString(n.createdAt) AS createdAt
     ORDER BY n.workOrderId
   </select>
-  <select id="nextWorkOrderNumber" resultType="long">
-    OPTIONAL MATCH (n:MaintenanceWorkOrder)
-    WHERE n.workOrderId =~ 'MW[0-9]+'
-    RETURN coalesce(max(toInteger(substring(n.workOrderId, 2))), 104) + 1 AS nextNumber
-  </select>
   <insert id="insertFaultEvent">
     CREATE (:FaultEvent {eventId: #{eventId}, equipmentId: #{equipmentId},
       occurredAt: datetime(#{occurredAt,typeHandler=com.item.platform.mapper.type.Neo4jInstantTypeHandler}),

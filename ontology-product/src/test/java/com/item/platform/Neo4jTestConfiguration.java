@@ -76,9 +76,6 @@ class Neo4jTestConfiguration {
             && matches(call.getArgument(1), row.equipmentId())));
     when(mapper.selectWorkOrders(nullable(String.class))).thenAnswer(call ->
         filtered(rows.get().workOrders(), row -> matches(call.getArgument(0), row.eventId())));
-    when(mapper.nextWorkOrderNumber()).thenAnswer(call -> rows.get().workOrders().stream()
-        .map(MaintenanceWorkOrder::workOrderId).filter(id -> id.matches("MW[0-9]+"))
-        .mapToLong(id -> Long.parseLong(id.substring(2))).max().orElse(104) + 1);
     doAnswer(call -> {
       rows.get().events().add(call.getArgument(0));
       return null;

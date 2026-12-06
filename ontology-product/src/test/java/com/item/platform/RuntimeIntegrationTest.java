@@ -4,12 +4,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.nio.file.*;
+import java.util.UUID;
 
 import static org.mockito.Mockito.*;
 
 import com.item.platform.mapper.DatasourceMapper;
 import com.item.platform.common.service.PlanAgent;
 import com.item.platform.common.service.LLMService;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -54,6 +56,14 @@ class RuntimeIntegrationTest {
                 .contentType("application/json")
                 .content(example("event")))
         .andExpect(status().isOk());
+  }
+
+  /** 校验接口返回的工单号是合法 UUID，避免测试依赖固定编号。 */
+  void assertWorkOrderIdIsUuid(String responseBody) throws Exception {
+    JsonNode root = json.readTree(responseBody);
+    String workOrderId = root.path("workOrder").path("workOrderId").asText();
+    assertFalse(workOrderId.isBlank());
+    assertEquals(workOrderId, UUID.fromString(workOrderId).toString());
   }
 
 
@@ -101,16 +111,17 @@ class RuntimeIntegrationTest {
         .andExpect(jsonPath("$.evidence[2].matched").value(false))
         .andExpect(jsonPath("$.recommendedEngineers.length()").value(1));
     for (int i = 0; i < 2; i++)
-      mvc.perform(
+      assertWorkOrderIdIsUuid(mvc.perform(
               post("/api/actions")
                   .header("X-Actor-Id", "leader-l03")
                   .contentType("application/json")
                   .content(example("resolve")))
           .andExpect(status().isOk())
-          .andExpect(jsonPath("$.workOrder.workOrderId").value("MW105"))
+          .andExpect(jsonPath("$.workOrder.workOrderId").isString())
           .andExpect(jsonPath("$.planChanges[0].newStart").value("2026-11-13T14:00:00Z"))
           .andExpect(jsonPath("$.planChanges[1].newStart").value("2026-11-13T16:00:00Z"))
-          .andExpect(jsonPath("$.equipmentStatus").value("故障停机"));
+          .andExpect(jsonPath("$.equipmentStatus").value("故障停机"))
+          .andReturn().getResponse().getContentAsString());
     mvc.perform(get("/api/audit").header("X-Actor-Id", "leader-l03"))
         .andExpect(jsonPath("$.length()").value(1));
     mvc.perform(get("/api/objects").header("X-Actor-Id", "leader-l03"))
@@ -210,13 +221,14 @@ class RuntimeIntegrationTest {
                 .contentType("application/json")
                 .content(example("AdjustProductionPlan")))
         .andExpect(status().isOk());
-    mvc.perform(
+    assertWorkOrderIdIsUuid(mvc.perform(
             post("/api/actions")
                 .header("X-Actor-Id", "leader-l03")
                 .contentType("application/json")
                 .content(example("CreateMaintenanceWorkOrder")))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.workOrder.workOrderId").value("MW105"));
+        .andExpect(jsonPath("$.workOrder.workOrderId").isString())
+        .andReturn().getResponse().getContentAsString());
   }
 
   @Test

@@ -27,7 +27,10 @@ public class RuleEvaluationService {
     private GenericRuleMatcher genericRuleMatcher;
     @Autowired
     private GenericConditionEvaluator conditionEvaluator;
+    @Autowired
+    private OntologyFactService  ontologyFactService;
     /**
+     * 生成规则评估结果包含事实依据
      * 通用第四步入口：自动匹配适用的规则 -> 动态求值 -> 留存评估依据 -> 返回评估结果
      */
     public List<GenericRuleEvaluationOutcome> ruleEvaluate(OntologySchema ontologySchema,
@@ -49,7 +52,7 @@ public class RuleEvaluationService {
             }
 
             // 1. 通用匹配当前主对象 + 关联对象 + 关系边适用的规则列表
-            List<RuleSchema> matchedRules = genericRuleMatcher.matchRules(ontologySchema.rules(),ontologySchema.domain(),assembled,ontologySchema.objects(),ontologySchema.links());
+            List<RuleSchema> matchedRules = genericRuleMatcher.matchRules(ontologySchema,assembled);
             if (matchedRules.isEmpty()) {
                 continue;
             }
@@ -125,8 +128,7 @@ public class RuleEvaluationService {
                 Map<String, Object> flatSupportingFacts = buildFlatSupportingFacts(
                         outcome, eval.usedFacts(), relevantLinks
                 );
-//                factDataSource.saveRuleEvaluation(outcome.toPersistenceRecord(flatSupportingFacts));
-
+                ontologyFactService.saveRuleEvaluation(outcome.toPersistenceRecord(flatSupportingFacts));
                 outcomes.add(outcome);
             }
         }

@@ -313,38 +313,58 @@
       "requiresApproval": true,
       "approvalRole": "SHIFT_LEADER",
       "allowedRoles": ["PRODUCTION_SUPERVISOR"],
-      "parameters": {
-        "equipmentId": {
+      "parameters": [
+        {
+          "name": "equipmentId",
           "type": "STRING",
           "required": true,
           "description": "目标设备标识，如 E018"
         },
-        "productionOrderId": {
+        {
+          "name": "productionOrderId",
           "type": "STRING",
           "required": true,
           "description": "受影响生产订单号，如 O204"
         },
-        "assigneeId": {
+        {
+          "name": "assigneeId",
           "type": "STRING",
           "required": true,
           "description": "指派维修人员编号，如 M007"
         },
-        "reason": {
+        {
+          "name": "reason",
           "type": "STRING",
           "required": true,
           "enum": ["EquipmentFailure", "Preventive"],
           "description": "创建原因"
         },
-        "idempotencyKey": {
+        {
+          "name": "idempotencyKey",
           "type": "STRING",
           "required": true,
           "description": "防重放幂等键"
         }
-      },
+      ],
       "preconditions": [
-        "ProductionOrder 必须通过 dependsOnEquipment 关联该 Equipment",
-        "Equipment.status 当前必须为 '故障停机'",
-        "MaintenanceEngineer.active 必须为 true 且具备该设备所需的维修资质"
+        {
+          "code": "ORDER_MUST_LINK_EQUIPMENT",
+          "expression": "links.dependsOnEquipment.verified == true",
+          "errorMessage": "ProductionOrder 必须通过 dependsOnEquipment 关联该 Equipment 且关系已核验",
+          "blocking": true
+        },
+        {
+          "code": "EQUIPMENT_MUST_BE_DOWN",
+          "expression": "related.Equipment.status == '故障停机'",
+          "errorMessage": "Equipment.status 当前必须为 '故障停机'",
+          "blocking": true
+        },
+        {
+          "code": "ENGINEER_ACTIVE_AND_CERTIFIED",
+          "expression": "related.MaintenanceEngineer.active == true && related.MaintenanceEngineer.certifications contains related.Equipment.requiredCertification",
+          "errorMessage": "MaintenanceEngineer.active 必须为 true 且具备该设备所需的维修资质",
+          "blocking": true
+        }
       ]
     }
   ]

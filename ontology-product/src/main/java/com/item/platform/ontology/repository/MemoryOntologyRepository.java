@@ -4,6 +4,7 @@ import com.item.platform.model.LogicalQueryFactResult;
 import com.item.platform.model.OntologySchema;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Repository;
 
@@ -12,6 +13,7 @@ import java.io.InputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Repository
 public class MemoryOntologyRepository extends BaseOntologyRepository {
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -80,6 +82,17 @@ public class MemoryOntologyRepository extends BaseOntologyRepository {
             return new LogicalQueryFactResult.FactSnapshot(dbFactStore, loadVerifiedLinks(factsRoot));
 
         }
+    }
+    public Map<String,LogicalQueryFactResult.AssembledBusinessObject> loadObjectFacts(OntologySchema ontologySchema,String objectType, String pkField){
+        try {
+            LogicalQueryFactResult.FactSnapshot   factSnapshot  = loadFactSnapshot(ontologySchema);
+            Map<String, Map<String, LogicalQueryFactResult.AssembledBusinessObject>> factStore = factSnapshot.factStore();
+            Map<String, LogicalQueryFactResult.AssembledBusinessObject>  assembledBusinessObject = factStore.get(objectType);
+            return assembledBusinessObject;
+        } catch (IOException e) {
+            log.error(e.getMessage(),e);
+        }
+        return Map.of();
     }
 
     @SuppressWarnings("unchecked")

@@ -31,9 +31,6 @@ public interface DatasourceMapper {
   /** 按事件编号查询工单，编号为空时返回全部工单。 */
   List<MaintenanceWorkOrder> selectWorkOrders(@Param("eventId") String eventId);
 
-  /** 获取下一个数字工单编号。 */
-  long nextWorkOrderNumber();
-
   /** 新增故障事件。 */
   void insertFaultEvent(FaultEvent event);
 

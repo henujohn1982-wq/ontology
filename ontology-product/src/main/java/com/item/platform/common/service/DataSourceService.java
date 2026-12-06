@@ -3,6 +3,7 @@ package com.item.platform.common.service;
 import com.item.platform.mapper.DatasourceMapper;
 import com.item.platform.common.model.models.*;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Supplier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -80,9 +81,9 @@ public class DataSourceService {
     return mapper.selectWorkOrders(eventId);
   }
 
-  /** 保持数字工单编号格式，并跳过已有工单编号。 */
+  /** 使用 UUID 生成维修工单编号，避免顺序号冲突。 */
   String nextWorkOrderId() {
-    return "MW" + mapper.nextWorkOrderNumber();
+    return UUID.randomUUID().toString();
   }
 
   /** 保存故障事件并更新设备状态。 */

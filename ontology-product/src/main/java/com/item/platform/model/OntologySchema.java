@@ -132,14 +132,51 @@ public record OntologySchema(
             boolean requiresApproval,
             String approvalRole,
             List<String> allowedRoles,
-            Map<String, Object> parameters,
-            List<String> preconditions
-    ) {}
+            List<ActionParameterSchema> parameters,
+            List<PreconditionSchema> preconditions
+    ) {
+        public boolean requiresApprovalOrDefault() {
+            return Boolean.TRUE.equals(requiresApproval);
+        }
+
+        public List<String> allowedRolesOrDefault() {
+            return (allowedRoles == null || allowedRoles.isEmpty()) ? List.of("*") : allowedRoles;
+        }
+
+        public List<ActionParameterSchema> parametersOrDefault() {
+            return parameters != null ? parameters : List.of();
+        }
+
+        public List<PreconditionSchema> preConditionsOrDefault() {
+            return preconditions != null ? preconditions : List.of();
+        }
+    }
+
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record ActionParameterDef(
-            String type,
-            boolean required,
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record PreconditionSchema(
+            String code,
+            String expression,     // 通用条件表达式，如 related.Equipment.status == '故障停机'
+            String errorMessage,
+            Boolean blocking       // 默认 true：不满足则阻断执行
+    ) {
+        public boolean isBlockingOrDefault() {
+            return blocking == null || blocking;
+        }
+    }
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record ActionParameterSchema(
+            String name,
+            String type,           // STRING | INTEGER | NUMBER | BOOLEAN | LIST
+            Boolean required,
             @JsonProperty("enum") List<String> enumValues,
-            String description
-    ) {}
+            List<Object> allowedValues,
+            Object defaultValue,
+            String fromBasisPath   // 可选：从评估依据/上下文自动补全的路径，如 basis.targetCanonicalId
+    ) {
+        public boolean isRequiredOrDefault() {
+            return required == null || required;
+        }
+    }
 }

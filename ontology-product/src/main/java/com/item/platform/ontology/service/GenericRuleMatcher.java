@@ -2,6 +2,7 @@ package com.item.platform.ontology.service;
 
 import com.item.platform.model.LogicalQueryFactResult.*;
 import com.item.platform.model.LogicalQueryFactResult;
+import com.item.platform.model.OntologySchema;
 import com.item.platform.model.OntologySchema.*;
 import org.springframework.stereotype.Component;
 
@@ -140,12 +141,14 @@ public class GenericRuleMatcher {
      * 通用匹配入口：根据第三步组装结果筛出匹配的 RuleSchema 列表
      */
     public List<RuleSchema> matchRules(
-            List<RuleSchema> candidateRules,
-            String currentDomain,
-            LogicalQueryFactResult assembledResult,
-            Collection<ObjectSchema> objectDefs,
-            Collection<LinkSchema> linkDefs
+            OntologySchema ontologySchema,
+            LogicalQueryFactResult assembledResult
     ) {
+        List<RuleSchema> allRules = ontologySchema.rules();
+        Collection<ObjectSchema> objectDefs = ontologySchema.objects();
+        Collection<LinkSchema> linkDefs = ontologySchema.links();
+        List<RuleSchema> candidateRules = ontologySchema.rules();
+        String currentDomain = ontologySchema.domain();
         if (candidateRules == null || candidateRules.isEmpty()
                 || assembledResult == null || assembledResult.primaryObject() == null) {
             return List.of();

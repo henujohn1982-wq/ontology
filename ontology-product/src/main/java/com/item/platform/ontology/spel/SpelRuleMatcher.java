@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @Service
-public class SpELRuleMatcher {
+public class SpelRuleMatcher {
     private static final Pattern CONTAINS_SUGAR_PATTERN =
             Pattern.compile("([a-zA-Z0-9_.#'\\[\\]]+)\\s+contains\\s+([a-zA-Z0-9_.#'\"\\[\\]]+)");
 

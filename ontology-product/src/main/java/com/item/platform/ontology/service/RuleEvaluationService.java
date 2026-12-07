@@ -5,11 +5,10 @@ import com.item.platform.model.LogicalQueryFactResult;
 import com.item.platform.model.LogicalQueryFactResult.*;
 import com.item.platform.model.OntologySchema;
 import com.item.platform.model.OntologySchema.*;
-import com.item.platform.ontology.spel.SpELRuleMatcher;
+import com.item.platform.ontology.spel.SpelRuleMatcher;
 import com.item.platform.ontology.spel.SpelConditionEvaluator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import com.item.platform.ontology.service.GenericConditionEvaluator.*;
 import com.item.platform.ontology.service.ConditionEvaluator.*;
 
 import java.time.Instant;
@@ -26,7 +25,7 @@ public class RuleEvaluationService {
     @Autowired
     private GenericRuleMatcher genericRuleMatcher;
     @Autowired
-    private SpELRuleMatcher spelRuleMatcher;
+    private SpelRuleMatcher spelRuleMatcher;
     @Autowired
     private GenericConditionEvaluator conditionEvaluator;
     @Autowired

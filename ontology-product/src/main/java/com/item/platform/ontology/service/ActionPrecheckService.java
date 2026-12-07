@@ -30,7 +30,7 @@ public class ActionPrecheckService extends  Baseservice {
         String domain = ontologySchema.domain();
         FactSnapshot snapshot = ontologyFactService.loadFactSnapshot(ontologySchema,userRoles);
         ActionSchema actionSchema = getActionSchema(ontologySchema,request.actionName());
-        List<RuleEvaluationResult> outcomes = request.evaluationOutcomes();
+        List<RuleEvaluationResult> outcomes = request.evaluationResults();
         if (outcomes == null || outcomes.isEmpty()) {
             return List.of(recheckSingle(ontologySchema, snapshot,actionSchema, request, null));
         }
@@ -84,10 +84,10 @@ public class ActionPrecheckService extends  Baseservice {
         }
 
         // 3. 角色权限核验
-        boolean roleOk = hasRoleAccess(actionSchema.allowedRoles(), request.actorRole());
+        boolean roleOk = hasRoleAccess(actionSchema.allowedRoles(), request.principal().getRoles().getFirst());
         String roleMsg = roleOk
-                ? "角色 [" + request.actorRole() + "] 具备执行权限"
-                : "角色 [" + request.actorRole() + "] 无权执行 Action [" + actionSchema.name() + "]";
+                ? "角色 [" + request.principal().getRoles().getFirst() + "] 具备执行权限"
+                : "角色 [" + request.principal().getRoles().getFirst() + "] 无权执行 Action [" + actionSchema.name() + "]";
         checks.add(new PrecheckCheckDetail("ROLE_PERMISSION", "ROLE", roleOk, true, roleMsg));
         if (!roleOk) {
             blockingReasons.add(roleMsg);
@@ -284,13 +284,13 @@ public class ActionPrecheckService extends  Baseservice {
 
         // 3) 注入操作人上下文（related.Actor.*）
         Map<String, Object> actorAttrs = new LinkedHashMap<>();
-        actorAttrs.put("userId", request.actorUserId());
-        actorAttrs.put("role", request.actorRole());
+        actorAttrs.put("userId", request.principal().getUserId());
+        actorAttrs.put("role", request.principal().getRoles().getFirst());
 //        if (request.actorAttributes() != null) {
 //            actorAttrs.putAll(request.actorAttributes());
 //        }
-        AssembledBusinessObject actorObj = new AssembledBusinessObject("Actor", request.actorUserId(), actorAttrs, null);
-        relatedMap.put("Actor:" + request.actorUserId(), actorObj);
+        AssembledBusinessObject actorObj = new AssembledBusinessObject("Actor", request.principal().getUserId(), actorAttrs, null);
+        relatedMap.put("Actor:" + request.principal().getUserId(), actorObj);
 
         List<LogicalQueryFactResult.AssembledLinkRelation> verifiedLinks = snapshot.verifiedLinks();
         LogicalQueryFactResult liveResult = new LogicalQueryFactResult(

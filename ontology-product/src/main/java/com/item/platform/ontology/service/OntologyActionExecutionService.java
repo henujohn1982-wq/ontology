@@ -62,10 +62,10 @@ public class OntologyActionExecutionService extends Baseservice {
 
         // 3. 核验 Action 契约与操作人角色权限
         ActionSchema actionSchema = actionPrecheckService.getActionSchema(ontologySchema,actionRequest.actionName());
-        if (!hasRoleAccess(actionSchema.allowedRoles(), actionRequest.actorRole())) {
+        if (!hasRoleAccess(actionSchema.allowedRoles(), actionRequest.principal().getRoles().getFirst())) {
             return rejectAndSave(actionName,
-                    idemKey, actionRequest.actorUserId(), provenance,
-                    "角色 [" + actionRequest.actorRole() + "] 无权执行 Action [" + actionRequest.actionName() + "]", now
+                    idemKey, actionRequest.principal().getUserId(), provenance,
+                    "角色 [" + actionRequest.principal().getRoles().getFirst() + "] 无权执行 Action [" + actionRequest.actionName() + "]", now
             );
         }
 
@@ -75,7 +75,7 @@ public class OntologyActionExecutionService extends Baseservice {
             ActionExecutionReceipt pending = new ActionExecutionReceipt(
                     actionName,
                     idemKey,
-                    actionRequest.actorUserId(),
+                    actionRequest.principal().getUserId(),
                     provenance,
                     true,
                     "PENDING",
@@ -120,7 +120,7 @@ public class OntologyActionExecutionService extends Baseservice {
 
 
     private RuleEvaluationResult getPrimaryOutcome(ActionExecuteRequest actionRequest) {
-        List<RuleEvaluationResult> outcomes = actionRequest.evaluationOutcomes();
+        List<RuleEvaluationResult> outcomes = actionRequest.evaluationResults();
         return (outcomes == null || outcomes.isEmpty()) ? null : outcomes.getFirst();
     }
 

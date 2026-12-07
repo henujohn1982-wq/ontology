@@ -45,7 +45,7 @@ public class BusinessSystemService {
         String createdWorkOrderId = "MWO-" + workOrderSeq.getAndIncrement();
         String actionName = actionRequest.actionName();
         String idemKey = actionRequest.idempotencyKey();
-        RuleEvaluationResult ruleEvaluationOutcome = actionRequest.evaluationOutcomes().getFirst();
+        RuleEvaluationResult ruleEvaluationOutcome = actionRequest.evaluationResults().getFirst();
         LogicalQueryFactResult.ProvenanceMeta provenance = new LogicalQueryFactResult.ProvenanceMeta(
                 "MAINTENANCE_SYS",ruleEvaluationOutcome.evaluationId(),now,"FRESH");
 
@@ -54,7 +54,7 @@ public class BusinessSystemService {
         ActionExecutionReceipt succeededReceipt = new ActionExecutionReceipt(
                 actionName,
                 idemKey,
-                actionRequest.actorUserId(),
+                actionRequest.principal().getUserId(),
                 provenance,
                 true,
                 Boolean.TRUE.equals(actionRequest.approvalGranted()) ? "APPROVED" : "NOT_REQUIRED",

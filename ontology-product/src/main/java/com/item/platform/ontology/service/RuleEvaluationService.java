@@ -27,21 +27,17 @@ public class RuleEvaluationService {
     @Autowired
     private OntologyFactService  ontologyFactService;
     /**
-     * 生成规则评估结果包含事实依据
-     * 通用第四步入口：自动匹配适用的规则 -> 动态求值 -> 留存评估依据 -> 返回评估结果
+     * 生成规则计算派生属性，评估结果包含事实依据
+     * 通用第四步入口：自动匹配适用的规则 -> 派生属性动态求值 -> 留存评估依据 -> 返回评估结果
      */
-    public List<RuleEvaluationResult> ruleEvaluate(OntologySchema ontologySchema,
+    public List<RuleEvaluationResult> excuteRuleEvaluate(OntologySchema ontologySchema,
                                                    List<LogicalQueryFactResult> assembledResults
     ) {
         if (assembledResults == null || assembledResults.isEmpty()) {
             return List.of();
         }
-
-        List<RuleSchema> allRules = ontologySchema.rules();
-        Collection<ObjectSchema> objectDefs = ontologySchema.objects();
-        Collection<LinkSchema> linkDefs = ontologySchema.links();
         String domain = ontologySchema.domain();
-        List<RuleEvaluationResult> outcomes = new ArrayList<>();
+        List<RuleEvaluationResult> results = new ArrayList<>();
 
         for (LogicalQueryFactResult assembled : assembledResults) {
             if (assembled == null || assembled.primaryObject() == null) {
@@ -61,8 +57,9 @@ public class RuleEvaluationService {
             for (RuleSchema rule : matchedRules) {
                 ExpressionEvalResult eval = conditionEvaluator.evaluate(rule.conditionExpression(), ctx);
 
-                Object derivedVal = resolveDerivedValue(rule, eval.matched());
-                String derivedProp = rule.derivedProperty();
+                String derivedProp = rule.derivedProperty();//派生属性
+                Object derivedVal = resolveDerivedValue(rule, eval.matched());//派生属性值
+
 
                 Map<String, Object> updatedAttrs = new LinkedHashMap<>(
                         workingPrimary.attributes() != null ? workingPrimary.attributes() : Map.of()
@@ -117,7 +114,7 @@ public class RuleEvaluationService {
                         explanation,
                         eval.usedFacts(),
                         relevantLinks,
-                        enrichedPrimary,
+                        enrichedPrimary,//更新后的主对象
                         now
                 );
 
@@ -126,11 +123,11 @@ public class RuleEvaluationService {
                         outcome, eval.usedFacts(), relevantLinks
                 );
                 ontologyFactService.saveRuleEvaluation(outcome.toPersistenceRecord(flatSupportingFacts));
-                outcomes.add(outcome);
+                results.add(outcome);
             }
         }
 
-        return outcomes;
+        return results;
     }
 
     private Object resolveDerivedValue(RuleSchema rule, boolean matched) {

@@ -47,6 +47,12 @@ public class GenericConditionEvaluator {
             String summary
     ) {}
 
+    /**
+     * 计算表达式
+     * @param expression
+     * @param ctx
+     * @return
+     */
     public ExpressionEvalResult evaluate(String expression, EvaluationContext ctx) {
         if (expression == null || expression.isBlank()) {
             return new ExpressionEvalResult(false, List.of(), "未配置 conditionExpression，默认未命中");

@@ -56,8 +56,18 @@ public class OntologyContextService {
         String userQuery = userRequest.getTaskContext().getUserQuery();
         OntologySchema ontologySchema = ontologyQueryService.queryAvailableDefinitions(domain,roles);
         LogicalQuery logicalQuery = llmQueryervice.generateLogicalQuery(ontologySchema,roles,userQuery);
-        log.info("LogicalQuery :{}", JsonUtils.toJson(logicalQuery));
+        if(log.isDebugEnabled()){
+            log.info("LogicalQuery :{}", JsonUtils.toJson(logicalQuery));
+        }
+
         List<LogicalQueryFactResult>  logicalQueryFactResults=  ontologyQueryService.graphQuery(ontologySchema,logicalQuery,roles );
-        return ruleEvaluationService.ruleEvaluate(ontologySchema,logicalQueryFactResults);
+        if(log.isDebugEnabled()){
+            log.info("logicalQueryFactResults :{}", JsonUtils.toJson(logicalQueryFactResults));
+        }
+        List<RuleEvaluationResult> results = ruleEvaluationService.excuteRuleEvaluate(ontologySchema,logicalQueryFactResults);
+        if(log.isDebugEnabled()){
+            log.info("ruleEvaluationResults :{}", JsonUtils.toJson(results));
+        }
+        return results;
     }
 }

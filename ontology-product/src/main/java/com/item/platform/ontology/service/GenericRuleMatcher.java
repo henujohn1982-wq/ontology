@@ -139,12 +139,17 @@ public class GenericRuleMatcher {
 
     /**
      * 通用匹配入口：根据第三步组装结果筛出匹配的 RuleSchema 列表
+     * 按规则元数据判断：
+     * ◦域是否一致
+     * ◦主对象类型是否匹配
+     * ◦需要的关联关系是否存在
+     * ◦需要的关联对象类型是否存在
+     * ◦主对象/关联对象所需属性是否齐全
      */
     public List<RuleSchema> matchRules(
             OntologySchema ontologySchema,
             LogicalQueryFactResult assembledResult
     ) {
-        List<RuleSchema> allRules = ontologySchema.rules();
         Collection<ObjectSchema> objectDefs = ontologySchema.objects();
         Collection<LinkSchema> linkDefs = ontologySchema.links();
         List<RuleSchema> candidateRules = ontologySchema.rules();

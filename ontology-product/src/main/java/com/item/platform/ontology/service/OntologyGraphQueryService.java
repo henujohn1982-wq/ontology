@@ -109,6 +109,7 @@ public class OntologyGraphQueryService {
 
     /**
      * 按查询条件校验主对象及其已展开的关联对象是否命中。
+     * @param linkDefMap 本体Schema中定义的边关系
      * @param filter 过滤器
      * @param primary 目标主对象
      * GraphExpansion 图搜索后的节点和边

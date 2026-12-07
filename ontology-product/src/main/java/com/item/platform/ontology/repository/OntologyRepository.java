@@ -33,6 +33,13 @@ public class OntologyRepository  extends  BaseOntologyRepository{
         }
         return null;
     }
+
+    /**
+     * 查询业务事实
+     * @param ontologySchema 本体Schema
+     * @param userRoles 用户角色
+     * @return 事实对象和关系
+     */
     public LogicalQueryFactResult.FactSnapshot loadFactSnapshot(OntologySchema ontologySchema,List<String> userRoles) {
         try {
             if(fileDatasource){

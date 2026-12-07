@@ -32,6 +32,13 @@ public record LogicalQueryFactResult(
             String freshnessStatus
     ) {}
 
+    /**
+     * 业务对象
+     * @param objectType
+     * @param canonicalId
+     * @param attributes
+     * @param provenance
+     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public  record AssembledBusinessObject(
             String objectType,

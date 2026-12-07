@@ -38,12 +38,12 @@ public class OntologyQueryService extends  Baseservice{
         Map<String, Map<String, AssembledBusinessObject>> activeFactStore = factSnapshot.factStore();
 
         String objectType = query.objectType();
-        Map<String, AssembledBusinessObject>  businessObjects= activeFactStore.getOrDefault(objectType, Map.of());
+        Map<String, AssembledBusinessObject>  primaryBusinessObjects= activeFactStore.getOrDefault(objectType, Map.of());
 
         Map<String, LinkSchema> linkDefMap = getLinkSchemaMap(ontologySchema);
         List<LogicalQueryFactResult> results = new ArrayList<>();
         //以指定类型的业务对象为起点通过边找相关的业务对象和边
-        for (AssembledBusinessObject primaryBusinessObject : businessObjects.values()) {
+        for (AssembledBusinessObject primaryBusinessObject : primaryBusinessObjects.values()) {
             LogicalQueryFactResult result = graphQueryService.graphQuery(linkDefMap,query,primaryBusinessObject,factSnapshot);
             if(result != null){
                 results.add(result);

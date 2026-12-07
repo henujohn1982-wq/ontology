@@ -22,7 +22,7 @@ public class BusinessFactModel {
             String name,
             String workshop,
             String status,
-            CommonFactModel.ProvenanceFact provenance
+            OntologyFactModel.ProvenanceFact provenance
     ) {}
     /**
      * 设备事实
@@ -46,7 +46,7 @@ public class BusinessFactModel {
             String lineId,
             String requiredCertification,
             Map<String, String> externalIds,
-            CommonFactModel.ProvenanceFact provenance
+            OntologyFactModel.ProvenanceFact provenance
     ) {}
 
     /**
@@ -71,7 +71,7 @@ public class BusinessFactModel {
             boolean isProductionImpacting,
             String equipmentId,
             String lineId,
-            CommonFactModel.ProvenanceFact provenance
+            OntologyFactModel.ProvenanceFact provenance
     ) {}
 
 

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.List;
 
-public class CommonFactModel {
+public class OntologyFactModel {
     /**
      * 业务对象关系事实
      * @param domain

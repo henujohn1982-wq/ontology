@@ -1,7 +1,6 @@
 package com.item.platform.ontology.request;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.item.platform.model.GenericRuleEvaluationOutcome;
+import com.item.platform.model.RuleEvaluationResult;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.List;
@@ -10,7 +9,7 @@ import java.util.Map;
 /**
  * Action执行请求对象
  * @param actionName
- * @param idempotencyKey
+ * @param idempotencyKey Action唯一主键
  * @param actorUserId
  * @param actorRole
  * @param approvalGranted
@@ -25,7 +24,7 @@ public record ActionExecuteRequest(
         String actorRole,
         Boolean approvalGranted,
         Map<String, Object> parameters,
-        List<GenericRuleEvaluationOutcome> evaluationOutcomes // 第四步返回的评估结果列表
+        List<RuleEvaluationResult> evaluationOutcomes // 第四步返回的评估结果列表
 ){
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record PrecheckCheckDetail(

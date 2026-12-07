@@ -48,7 +48,7 @@ public class OntologyContextService {
      * @param userRequest
      * @return
      */
-    public List<GenericRuleEvaluationOutcome>  genericQuery(UserRequest userRequest){
+    public List<RuleEvaluationResult>  genericQuery(UserRequest userRequest){
         String domain = userRequest.getTaskContext().getDomain();
         List<String> roles = (userRequest.getPrincipal() != null && userRequest.getPrincipal().getRoles() != null)
                 ? userRequest.getPrincipal().getRoles()

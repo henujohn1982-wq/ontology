@@ -1,6 +1,7 @@
 package com.item.platform.ontology.controller;
 
 import com.item.platform.model.*;
+import com.item.platform.model.ActionReceiptModel.*;
 import com.item.platform.ontology.request.ActionExecuteRequest;
 import com.item.platform.ontology.service.*;
 import com.item.platform.request.UserRequest;
@@ -26,10 +27,10 @@ public class OntologyExecuteController {
      * 用户意图查询
      */
     @PostMapping("/composite/query")
-    public ResponseEntity<List<GenericRuleEvaluationOutcome>> generateQuery(
+    public ResponseEntity<List<RuleEvaluationResult>> generateQuery(
             @RequestBody UserRequest request) {
 //        List<RuleEvaluationResult> result = ontologyContextService.intentQuery(request);
-        List<GenericRuleEvaluationOutcome> result = ontologyContextService.genericQuery(request);
+        List<RuleEvaluationResult> result = ontologyContextService.genericQuery(request);
         return ResponseEntity.ok(result);
     }
 
@@ -41,13 +42,12 @@ public class OntologyExecuteController {
      * @return
      */
     @PostMapping("/action/execute")
-    public ActionReceipt.ActionReceiptVerificationResult executeWithBasis(@RequestBody ActionExecuteRequest actionRequest) {
+    public ResponseEntity<ActionReceiptVerificationResult> executeWithBasis(@RequestBody ActionExecuteRequest actionRequest) {
         List<String> userRoles = List.of("PRODUCTION_SUPERVISOR");
         OntologySchema ontologySchema = ontologyQueryService.queryAvailableDefinitions(Baseservice.DEFAULT_DOMAIN, userRoles);
-        ontologyActionExecutionService.executeFromEvaluationBasis(ontologySchema,userRoles, actionRequest);
-        ActionReceipt.ActionExecutionReceipt receipt = ontologyActionExecutionService.executeFromEvaluationBasis(ontologySchema, userRoles,actionRequest);
-        ActionReceipt.ActionReceiptVerificationResult verifyResult = ontologyActionCallbackService.verifyReceipt(ontologySchema,userRoles,receipt);
-        return null;
+        ActionExecutionReceipt actionReceipt = ontologyActionExecutionService.executeFromEvaluationBasis(ontologySchema,userRoles, actionRequest);
+        ActionReceiptVerificationResult verifyResult = ontologyActionCallbackService.verifyReceipt(ontologySchema,userRoles,actionReceipt);
+        return ResponseEntity.ok(verifyResult);
     }
 
 }

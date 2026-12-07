@@ -1,17 +1,15 @@
 package com.item.platform.ontology.service;
 
-import com.item.platform.model.ActionReceipt.*;
-import com.item.platform.model.GenericRuleEvaluationOutcome;
+import com.item.platform.model.ActionReceiptModel.*;
+import com.item.platform.model.RuleEvaluationResult;
 import com.item.platform.model.LogicalQueryFactResult;
 import com.item.platform.ontology.request.ActionExecuteRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -47,11 +45,11 @@ public class BusinessSystemService {
         String createdWorkOrderId = "MWO-" + workOrderSeq.getAndIncrement();
         String actionName = actionRequest.actionName();
         String idemKey = actionRequest.idempotencyKey();
-        GenericRuleEvaluationOutcome ruleEvaluationOutcome = actionRequest.evaluationOutcomes().getFirst();
+        RuleEvaluationResult ruleEvaluationOutcome = actionRequest.evaluationOutcomes().getFirst();
         LogicalQueryFactResult.ProvenanceMeta provenance = new LogicalQueryFactResult.ProvenanceMeta(
                 "MAINTENANCE_SYS",ruleEvaluationOutcome.evaluationId(),now,"FRESH");
 
-        BusinessObject createdObject = new BusinessObject("MaintenanceWorkOrder",createdWorkOrderId);
+        BusinessObjectRef businessObject = new BusinessObjectRef("MaintenanceWorkOrder",createdWorkOrderId);
 
         ActionExecutionReceipt succeededReceipt = new ActionExecutionReceipt(
                 actionName,
@@ -61,7 +59,7 @@ public class BusinessSystemService {
                 true,
                 Boolean.TRUE.equals(actionRequest.approvalGranted()) ? "APPROVED" : "NOT_REQUIRED",
                 "SUCCEEDED",
-                createdObject,
+                businessObject,
                 "模拟创建维修工单 " + createdWorkOrderId,
                 now
         );

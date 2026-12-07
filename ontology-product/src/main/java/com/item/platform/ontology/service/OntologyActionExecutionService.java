@@ -1,17 +1,15 @@
 package com.item.platform.ontology.service;
 
-import com.item.platform.model.GenericRuleEvaluationOutcome;
-import com.item.platform.model.LogicalQueryFactResult;
+import com.item.platform.model.RuleEvaluationResult;
 import com.item.platform.model.LogicalQueryFactResult.*;
 import com.item.platform.model.OntologySchema;
-import com.item.platform.model.ActionReceipt.ActionExecutionReceipt;
+import com.item.platform.model.ActionReceiptModel.ActionExecutionReceipt;
 import com.item.platform.model.OntologySchema.ActionSchema;
 import com.item.platform.ontology.request.ActionExecuteRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -41,14 +39,14 @@ public class OntologyActionExecutionService extends Baseservice {
 
         String now = Instant.now().toString();
         String actionName = actionRequest.actionName();
-        GenericRuleEvaluationOutcome ruleEvaluationOutcome = getPrimaryOutcome(actionRequest);
+        RuleEvaluationResult ruleEvaluationOutcome = getPrimaryOutcome(actionRequest);
         String assigneeId = getStringParameter(actionRequest.parameters(), "assigneeId");
         String reason = getStringParameter(actionRequest.parameters(), "reason");
         reason = (reason != null && !reason.isBlank()) ? reason : DEFAULT_REASON;
 
         String idemKey = (actionRequest.idempotencyKey() != null && !actionRequest.idempotencyKey().isBlank())
                 ? actionRequest.idempotencyKey()
-                : "idem-mwo-" + UUID.randomUUID();
+                : "receipt-" + UUID.randomUUID();
 
         ProvenanceMeta provenance = new ProvenanceMeta(
                 "OntologyRuntimeApp",ruleEvaluationOutcome.evaluationId(),now,"FRESH");
@@ -121,8 +119,8 @@ public class OntologyActionExecutionService extends Baseservice {
     }
 
 
-    private GenericRuleEvaluationOutcome getPrimaryOutcome(ActionExecuteRequest actionRequest) {
-        List<GenericRuleEvaluationOutcome> outcomes = actionRequest.evaluationOutcomes();
+    private RuleEvaluationResult getPrimaryOutcome(ActionExecuteRequest actionRequest) {
+        List<RuleEvaluationResult> outcomes = actionRequest.evaluationOutcomes();
         return (outcomes == null || outcomes.isEmpty()) ? null : outcomes.getFirst();
     }
 

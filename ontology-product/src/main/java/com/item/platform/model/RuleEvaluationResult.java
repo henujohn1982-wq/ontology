@@ -5,64 +5,25 @@ import com.item.platform.model.LogicalQueryFactResult.*;
 import java.util.List;
 import java.util.Map;
 
-/**
- * 规则评估结果
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record RuleEvaluationResult(
-        /**
-         * 评估ID
-         */
         String evaluationId,
         String ruleId,
         String ruleVersion,
-//        String domain,
-//        String ruleType,
+        String domain,
+        String ruleType,
         String targetObjectType,
         String targetCanonicalId,
-        /**
-         * 衍生属性
-         */
         String derivedProperty,
-        /**
-         * 衍生属性值
-         */
         Object derivedValue,
         boolean matched,
-//        String expressionUsed,
-        /**
-         * 说明
-         */
+        String expressionUsed,
         String explanation,
-        List<SupportingFactEvidence> supportingFacts,//referencedFacts
-        LogicalQueryFactResult.AssembledLinkRelation verifiedLink,
+        List<ReferencedFactSnapshot> supportingFacts,
+        List<AssembledLinkRelation> supportingLinks,
         AssembledBusinessObject enrichedPrimaryObject,
         String evaluatedAt
 ) {
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record RuleEvaluationRecord(
-            String evaluationId,
-            String ruleId,
-            String ruleVersion,
-            String targetObjectType,
-            String targetCanonicalId,
-            String derivedProperty,
-            Object derivedValue,
-            boolean matched,
-            Map<String, Object> supportingFacts,
-            String evaluatedAt
-    ) {}
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record SupportingFactEvidence(
-//            String referencePath,       // 如 primary.status、related.Equipment.status
-            String objectType,
-            String canonicalId,
-            Map<String, Object> observedAttributes,
-            String sourceSystem,
-            String observedAt,
-            String freshnessStatus
-    ) {}
-
     public RuleEvaluationRecord toPersistenceRecord(Map<String, Object> flatSupportingFacts) {
         return new RuleEvaluationRecord(
                 evaluationId,
@@ -77,4 +38,30 @@ public record RuleEvaluationResult(
                 evaluatedAt
         );
     }
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record ReferencedFactSnapshot(
+            String referencePath,       // 如 primary.status、related.Equipment.status
+            String objectType,
+            String canonicalId,
+            String property,
+            Object value,
+            String sourceSystem,
+            String observedAt,
+            String freshnessStatus
+    ) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record RuleEvaluationRecord(
+            String evaluationId,
+            String ruleId,
+            String ruleVersion,
+            String targetObjectType,
+            String targetCanonicalId,
+            String derivedProperty,
+            Object derivedValue,
+            boolean matched,
+            Map<String, Object> supportingFacts,
+            String evaluatedAt
+    ) {}
+
 }
+

@@ -1,25 +1,19 @@
 package com.item.platform.ontology.service;
 
-import com.item.platform.model.LogicalQueryFactResult;
 import com.item.platform.model.LogicalQueryFactResult.*;
-import com.item.platform.model.RuleEvaluationResult;
-import com.item.platform.ontology.repository.BaseOntologyRepository;
 import com.item.platform.model.OntologySchema;
-import com.item.platform.model.ActionReceipt.*;
+import com.item.platform.model.ActionReceiptModel.*;
+import com.item.platform.model.RuleEvaluationResult;
 import com.item.platform.ontology.repository.OntologyRepository;
 import com.item.platform.util.CollectionUtils;
 import com.item.platform.util.JsonUtils;
-import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -66,7 +60,7 @@ public class OntologyFactService {
         if (ontologySchema == null || objectType == null || canonicalId == null) {
             return Optional.empty();
         }
-        //
+        //TODO 生产系统这段不需要
         if("MaintenanceWorkOrder".equalsIgnoreCase(objectType)){
             return Optional.ofNullable(maintenanceWorkOrderStore.get(canonicalId));
         }
@@ -105,16 +99,25 @@ public class OntologyFactService {
                     .put(obj.canonicalId(), obj);
         }
     }
+
+    /**
+     * 保存回执和回执对象到本体事实库中
+     * @param receipt
+     */
     public void saveReceipt(ActionExecutionReceipt receipt) {
         if (receipt != null) {
             //TODO 后续需要持久化到数据库
             log.info("保存回执，用于审计、解释和防重放，回执信息：\n {}", JsonUtils.toJson(receipt));
             receiptStore.put(receipt.idempotencyKey(), receipt);//本体运行时事实数据层存一份回执
-            BusinessObject createdObject =  receipt.createdObject();
-            Map<String, Object> attributes =Map.of();
-            AssembledBusinessObject businessObject = new AssembledBusinessObject("MaintenanceWorkOrder",
-                    createdObject.canonicalId(),attributes,receipt.provenance());
-            maintenanceWorkOrderStore.put(createdObject.canonicalId(),businessObject);
+            BusinessObjectRef businessObjectRef =  receipt.businessObject();
+            Map<String, Object> attributes = new HashMap<>();
+            attributes.put("status", receipt.executionStatus());
+            AssembledBusinessObject businessObject = new AssembledBusinessObject(businessObjectRef.objectType(),
+                    businessObjectRef.canonicalId(),attributes,receipt.provenance());
+
+//            AssembledBusinessObject businessObject = new AssembledBusinessObject("MaintenanceWorkOrder",
+//                    businessObjectRef.canonicalId(),attributes,receipt.provenance());
+            maintenanceWorkOrderStore.put(businessObjectRef.canonicalId(),businessObject);
         }
     }
 

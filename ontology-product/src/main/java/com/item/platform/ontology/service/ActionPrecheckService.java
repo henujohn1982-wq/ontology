@@ -1,8 +1,6 @@
 package com.item.platform.ontology.service;
-import com.item.platform.model.ActionReceipt;
-import com.item.platform.model.ActionReceipt.*;
-import com.item.platform.model.GenericRuleEvaluationOutcome;
-import com.item.platform.model.GenericRuleEvaluationOutcome.*;
+import com.item.platform.model.RuleEvaluationResult;
+import com.item.platform.model.RuleEvaluationResult.*;
 import com.item.platform.model.LogicalQueryFactResult;
 import com.item.platform.model.LogicalQueryFactResult.*;
 import com.item.platform.model.OntologySchema;
@@ -32,13 +30,13 @@ public class ActionPrecheckService extends  Baseservice {
         String domain = ontologySchema.domain();
         FactSnapshot snapshot = ontologyFactService.loadFactSnapshot(ontologySchema,userRoles);
         ActionSchema actionSchema = getActionSchema(ontologySchema,request.actionName());
-        List<GenericRuleEvaluationOutcome> outcomes = request.evaluationOutcomes();
+        List<RuleEvaluationResult> outcomes = request.evaluationOutcomes();
         if (outcomes == null || outcomes.isEmpty()) {
             return List.of(recheckSingle(ontologySchema, snapshot,actionSchema, request, null));
         }
 
         List<ActionExecuteRequest.ActionPrecheckReport> reports = new ArrayList<>(outcomes.size());
-        for (GenericRuleEvaluationOutcome outcome : outcomes) {
+        for (RuleEvaluationResult outcome : outcomes) {
             reports.add(recheckSingle(ontologySchema, snapshot,actionSchema, request, outcome));
         }
         return reports;
@@ -57,7 +55,7 @@ public class ActionPrecheckService extends  Baseservice {
             FactSnapshot snapshot,
             ActionSchema actionSchema,
             ActionExecuteRequest request,
-            GenericRuleEvaluationOutcome basis
+            RuleEvaluationResult basis
     ) {
         String now = Instant.now().toString();
         String precheckId = "PRE-" + UUID.randomUUID().toString().substring(0, 8);
@@ -175,7 +173,7 @@ public class ActionPrecheckService extends  Baseservice {
     private Map<String, Object> resolveParameters(
             ActionSchema actionDef,
             ActionExecuteRequest request,
-            GenericRuleEvaluationOutcome basis
+            RuleEvaluationResult basis
     ) {
         Map<String, Object> resolved = new LinkedHashMap<>();
         if (request.parameters() != null) {
@@ -243,7 +241,7 @@ public class ActionPrecheckService extends  Baseservice {
             OntologySchema ontologySchema,
             FactSnapshot snapshot,
             ActionExecuteRequest request,
-            GenericRuleEvaluationOutcome basis,
+            RuleEvaluationResult basis,
             Map<String, Object> resolvedParams
     ) {
         AssembledBusinessObject livePrimary = null;

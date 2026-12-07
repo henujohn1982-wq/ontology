@@ -1,7 +1,6 @@
 package com.item.platform.ontology.service;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.item.platform.model.GenericRuleEvaluationOutcome.*;
+import com.item.platform.model.RuleEvaluationResult.*;
 import com.item.platform.model.LogicalQueryFactResult.*;
 import com.item.platform.model.LogicalQueryFactResult;
 import org.springframework.stereotype.Component;

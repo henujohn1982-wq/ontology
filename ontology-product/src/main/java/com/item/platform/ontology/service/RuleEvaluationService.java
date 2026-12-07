@@ -1,10 +1,8 @@
 package com.item.platform.ontology.service;
 
-import com.item.platform.model.GenericRuleEvaluationOutcome;
+import com.item.platform.model.RuleEvaluationResult;
 import com.item.platform.model.LogicalQueryFactResult;
 import com.item.platform.model.LogicalQueryFactResult.*;
-import com.item.platform.model.RuleEvaluationResult;
-import com.item.platform.model.RuleEvaluationResult.*;
 import com.item.platform.model.OntologySchema;
 import com.item.platform.model.OntologySchema.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +11,6 @@ import com.item.platform.ontology.service.GenericConditionEvaluator.*;
 
 import java.time.Instant;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * 规则评估与留存服务
@@ -33,8 +30,8 @@ public class RuleEvaluationService {
      * 生成规则评估结果包含事实依据
      * 通用第四步入口：自动匹配适用的规则 -> 动态求值 -> 留存评估依据 -> 返回评估结果
      */
-    public List<GenericRuleEvaluationOutcome> ruleEvaluate(OntologySchema ontologySchema,
-            List<LogicalQueryFactResult> assembledResults
+    public List<RuleEvaluationResult> ruleEvaluate(OntologySchema ontologySchema,
+                                                   List<LogicalQueryFactResult> assembledResults
     ) {
         if (assembledResults == null || assembledResults.isEmpty()) {
             return List.of();
@@ -44,7 +41,7 @@ public class RuleEvaluationService {
         Collection<ObjectSchema> objectDefs = ontologySchema.objects();
         Collection<LinkSchema> linkDefs = ontologySchema.links();
         String domain = ontologySchema.domain();
-        List<GenericRuleEvaluationOutcome> outcomes = new ArrayList<>();
+        List<RuleEvaluationResult> outcomes = new ArrayList<>();
 
         for (LogicalQueryFactResult assembled : assembledResults) {
             if (assembled == null || assembled.primaryObject() == null) {
@@ -105,7 +102,7 @@ public class RuleEvaluationService {
                         derivedProp,
                         derivedVal
                 );
-                GenericRuleEvaluationOutcome outcome = new GenericRuleEvaluationOutcome(
+                RuleEvaluationResult outcome = new RuleEvaluationResult(
                         evalId,
                         rule.ruleId(),
                         rule.version(),
@@ -157,8 +154,8 @@ public class RuleEvaluationService {
     }
 
     private Map<String, Object> buildFlatSupportingFacts(
-            GenericRuleEvaluationOutcome outcome,
-            List<GenericRuleEvaluationOutcome.ReferencedFactSnapshot> usedFacts,
+            RuleEvaluationResult outcome,
+            List<RuleEvaluationResult.ReferencedFactSnapshot> usedFacts,
             List<AssembledLinkRelation> relevantLinks
     ) {
         Map<String, Object> map = new LinkedHashMap<>();

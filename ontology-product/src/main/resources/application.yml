@@ -28,6 +28,9 @@ server:
   port: 8080
   error:
     include-message: always
+logging:
+  level:
+    com.item.platform: DEBUG
 
 # LLM 配置：由 Spring 直接读取本文件。
 llm:

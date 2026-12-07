@@ -5,9 +5,12 @@ import com.item.platform.model.LogicalQueryFactResult;
 import com.item.platform.model.LogicalQueryFactResult.*;
 import com.item.platform.model.OntologySchema;
 import com.item.platform.model.OntologySchema.*;
+import com.item.platform.ontology.spel.SpELRuleMatcher;
+import com.item.platform.ontology.spel.SpelConditionEvaluator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.item.platform.ontology.service.GenericConditionEvaluator.*;
+import com.item.platform.ontology.service.ConditionEvaluator.*;
 
 import java.time.Instant;
 import java.util.*;
@@ -23,17 +26,22 @@ public class RuleEvaluationService {
     @Autowired
     private GenericRuleMatcher genericRuleMatcher;
     @Autowired
+    private SpELRuleMatcher spelRuleMatcher;
+    @Autowired
     private GenericConditionEvaluator conditionEvaluator;
+    @Autowired
+    private SpelConditionEvaluator spelConditionEvaluator;
     @Autowired
     private OntologyFactService  ontologyFactService;
     /**
      * 生成规则计算派生属性，评估结果包含事实依据
      * 通用第四步入口：自动匹配适用的规则 -> 派生属性动态求值 -> 留存评估依据 -> 返回评估结果
      */
-    public List<RuleEvaluationResult> excuteRuleEvaluate(OntologySchema ontologySchema,
-                                                   List<LogicalQueryFactResult> assembledResults
+    public List<RuleEvaluationResult> excuteRuleEvaluate(
+            OntologySchema ontologySchema,
+            List<LogicalQueryFactResult> assembledResults
     ) {
-        if (assembledResults == null || assembledResults.isEmpty()) {
+        if (ontologySchema == null || assembledResults == null || assembledResults.isEmpty()) {
             return List.of();
         }
         String domain = ontologySchema.domain();
@@ -44,8 +52,8 @@ public class RuleEvaluationService {
                 continue;
             }
 
-            // 1. 通用匹配当前主对象 + 关联对象 + 关系边适用的规则列表
-            List<RuleSchema> matchedRules = genericRuleMatcher.matchRules(ontologySchema,assembled);
+            // 1. 通用匹配当前主对象 + 关联对象 + 关系边适用的规则列表（支持从简写表达式自动识别依赖）
+            List<RuleSchema> matchedRules = spelRuleMatcher.matchRules(ontologySchema, assembled);
             if (matchedRules.isEmpty()) {
                 continue;
             }
@@ -53,13 +61,12 @@ public class RuleEvaluationService {
             EvaluationContext ctx = EvaluationContext.from(assembled);
             AssembledBusinessObject workingPrimary = assembled.primaryObject();
 
-            // 2. 逐条评估匹配到的规则并留存依据
+            // 2. 逐条评估匹配到的规则并留存依据（底层使用 SpelConditionEvaluator 执行沙箱求值与读取追踪）
             for (RuleSchema rule : matchedRules) {
-                ExpressionEvalResult eval = conditionEvaluator.evaluate(rule.conditionExpression(), ctx);
+                ExpressionEvalResult eval = spelConditionEvaluator.evaluate(rule.conditionExpression(), ctx);
 
-                String derivedProp = rule.derivedProperty();//派生属性
-                Object derivedVal = resolveDerivedValue(rule, eval.matched());//派生属性值
-
+                String derivedProp = rule.derivedProperty(); // 派生属性
+                Object derivedVal = resolveDerivedValue(rule, eval.matched()); // 派生属性值
 
                 Map<String, Object> updatedAttrs = new LinkedHashMap<>(
                         workingPrimary.attributes() != null ? workingPrimary.attributes() : Map.of()
@@ -74,6 +81,7 @@ public class RuleEvaluationService {
                         updatedAttrs,
                         workingPrimary.provenance()
                 );
+
                 // 同一对象多条规则顺序执行时，后续规则可见前序规则推导出的属性
                 workingPrimary = enrichedPrimary;
                 ctx = new EvaluationContext(
@@ -82,6 +90,7 @@ public class RuleEvaluationService {
                         ctx.links(),
                         ctx.relatedByType()
                 );
+
                 List<AssembledLinkRelation> relevantLinks = filterRelevantLinks(rule, ctx.links());
                 String now = Instant.now().toString();
                 String evalId = "EVAL-" + workingPrimary.canonicalId() + "-"
@@ -99,6 +108,7 @@ public class RuleEvaluationService {
                         derivedProp,
                         derivedVal
                 );
+
                 RuleEvaluationResult outcome = new RuleEvaluationResult(
                         evalId,
                         rule.ruleId(),
@@ -114,7 +124,7 @@ public class RuleEvaluationService {
                         explanation,
                         eval.usedFacts(),
                         relevantLinks,
-                        enrichedPrimary,//更新后的主对象
+                        enrichedPrimary, // 更新后的主对象
                         now
                 );
 

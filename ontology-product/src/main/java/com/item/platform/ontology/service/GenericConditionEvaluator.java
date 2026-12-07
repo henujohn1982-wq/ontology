@@ -11,41 +11,41 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Component
-public class GenericConditionEvaluator {
+public class GenericConditionEvaluator implements  ConditionEvaluator{
 
     private static final Pattern ATOMIC_CMP_PATTERN =
             Pattern.compile("^\\s*([a-zA-Z0-9_.]+)\\s*(==|!=|>=|<=|>|<)\\s*(.+?)\\s*$");
 
-    public record EvaluationContext(
-            AssembledBusinessObject primaryObject,
-            List<AssembledBusinessObject> relatedObjects,
-            List<AssembledLinkRelation> links,
-            Map<String, List<AssembledBusinessObject>> relatedByType
-    ) {
-        public static EvaluationContext from(LogicalQueryFactResult result) {
-            AssembledBusinessObject primary = result.primaryObject();
-            List<LogicalQueryFactResult.AssembledBusinessObject> related = result.relatedObjects() != null
-                    ? result.relatedObjects()
-                    : List.of();
-            List<AssembledLinkRelation> links = result.links() != null
-                    ? result.links()
-                    : List.of();
+//    public record EvaluationContext(
+//            AssembledBusinessObject primaryObject,
+//            List<AssembledBusinessObject> relatedObjects,
+//            List<AssembledLinkRelation> links,
+//            Map<String, List<AssembledBusinessObject>> relatedByType
+//    ) {
+//        public static EvaluationContext from(LogicalQueryFactResult result) {
+//            AssembledBusinessObject primary = result.primaryObject();
+//            List<LogicalQueryFactResult.AssembledBusinessObject> related = result.relatedObjects() != null
+//                    ? result.relatedObjects()
+//                    : List.of();
+//            List<AssembledLinkRelation> links = result.links() != null
+//                    ? result.links()
+//                    : List.of();
+//
+//            Map<String, List<AssembledBusinessObject>> grouped = new LinkedHashMap<>();
+//            for (AssembledBusinessObject obj : related) {
+//                if (obj != null && obj.objectType() != null) {
+//                    grouped.computeIfAbsent(obj.objectType(), k -> new ArrayList<>()).add(obj);
+//                }
+//            }
+//            return new EvaluationContext(primary, related, links, grouped);
+//        }
+//    }
 
-            Map<String, List<AssembledBusinessObject>> grouped = new LinkedHashMap<>();
-            for (AssembledBusinessObject obj : related) {
-                if (obj != null && obj.objectType() != null) {
-                    grouped.computeIfAbsent(obj.objectType(), k -> new ArrayList<>()).add(obj);
-                }
-            }
-            return new EvaluationContext(primary, related, links, grouped);
-        }
-    }
-
-    public record ExpressionEvalResult(
-            boolean matched,
-            List<ReferencedFactSnapshot> usedFacts,
-            String summary
-    ) {}
+//    public record ExpressionEvalResult(
+//            boolean matched,
+//            List<ReferencedFactSnapshot> usedFacts,
+//            String summary
+//    ) {}
 
     /**
      * 计算表达式
@@ -65,6 +65,12 @@ public class GenericConditionEvaluator {
                 usedFacts,
                 "表达式 [" + expression.trim() + "] 求值结果: " + result
         );
+    }
+    /**
+     * 启动期或配置热更新时预编译/校验表达式语法合法性
+     */
+    public void validateSyntax(String expression){
+
     }
 
     private boolean evalOr(String expr, EvaluationContext ctx, List<ReferencedFactSnapshot> usedFacts) {

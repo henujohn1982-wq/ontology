@@ -22,7 +22,7 @@ public class OntologyActionCallbackService {
     /**
      * 第六步主入口：读取真实回执 -> 校验回执状态与一致性 -> 复查目标对象与关联关系状态
      */
-    public ActionReceiptVerificationResult verifyReceipt(OntologySchema ontologySchema, List<String> userRoles, ActionExecutionReceipt receipt) {
+    public ActionReceiptVerificationResult verifyReceipt(OntologySchema ontologySchema,ActionExecutionReceipt receipt) {
         String now = Instant.now().toString();
         String verificationId = "VER-" + UUID.randomUUID().toString().substring(0, 8);
 

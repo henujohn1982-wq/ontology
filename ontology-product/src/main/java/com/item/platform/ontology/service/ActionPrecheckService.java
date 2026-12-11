@@ -27,18 +27,18 @@ public class ActionPrecheckService extends  Baseservice {
     /**
      * 第五步主入口：基于第四步返回的 List<GenericRuleEvaluationOutcome> 与本体 ActionDef 执行重新核验
      */
-    public List<ActionPrecheckReport> recheckBeforeExecution(OntologySchema ontologySchema, List<String> userRoles,ActionExecuteRequest request) {
+    public List<ActionPrecheckReport> recheckBeforeExecution(OntologySchema ontologySchema,ActionExecuteRequest request) {
         String domain = ontologySchema.domain();
-        FactSnapshot snapshot = ontologyFactService.loadFactSnapshot(ontologySchema,userRoles);
+        FactSnapshot snapshot = ontologyFactService.loadFactSnapshot(ontologySchema,request.principal().getRoles());
         ActionSchema actionSchema = getActionSchema(ontologySchema,request.actionName());
-        List<RuleEvaluationResult> outcomes = request.evaluationResults();
-        if (outcomes == null || outcomes.isEmpty()) {
+        List<RuleEvaluationResult> evaluationResults = request.evaluationResults();
+        if (evaluationResults == null || evaluationResults.isEmpty()) {
             return List.of(recheckSingle(ontologySchema, snapshot,actionSchema, request, null));
         }
 
-        List<ActionExecuteRequest.ActionPrecheckReport> reports = new ArrayList<>(outcomes.size());
-        for (RuleEvaluationResult outcome : outcomes) {
-            reports.add(recheckSingle(ontologySchema, snapshot,actionSchema, request, outcome));
+        List<ActionExecuteRequest.ActionPrecheckReport> reports = new ArrayList<>(evaluationResults.size());
+        for (RuleEvaluationResult evaluationResult : evaluationResults) {
+            reports.add(recheckSingle(ontologySchema, snapshot,actionSchema, request, evaluationResult));
         }
         return reports;
     }

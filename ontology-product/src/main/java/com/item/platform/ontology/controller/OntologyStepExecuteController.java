@@ -81,8 +81,8 @@ public class OntologyStepExecuteController {
     public ActionReceiptModel.ActionReceiptVerificationResult executeWithBasis(@RequestBody ActionExecuteRequest actionRequest) {
         List<String> userRoles = List.of("PRODUCTION_SUPERVISOR");
         OntologySchema ontologySchema = ontologyQueryService.queryAvailableDefinitions(Baseservice.DEFAULT_DOMAIN,userRoles);
-        ActionReceiptModel.ActionExecutionReceipt receipt =  ontologyActionExecutionService.executeFromEvaluationBasis(ontologySchema,userRoles,actionRequest);
-        ActionReceiptModel.ActionReceiptVerificationResult verifyResult = ontologyActionCallbackService.verifyReceipt(ontologySchema,userRoles,receipt);
+        ActionReceiptModel.ActionExecutionReceipt receipt =  ontologyActionExecutionService.executeAction(ontologySchema,actionRequest);
+        ActionReceiptModel.ActionReceiptVerificationResult verifyResult = ontologyActionCallbackService.verifyReceipt(ontologySchema,receipt);
         return verifyResult;
     }
     /**
@@ -94,7 +94,7 @@ public class OntologyStepExecuteController {
     public ActionReceiptModel.ActionReceiptVerificationResult executeAndVerify(@RequestBody ActionReceiptModel.ActionExecutionReceipt receipt) {
         List<String> userRoles = List.of("PRODUCTION_SUPERVISOR");
         OntologySchema ontologySchema = ontologyQueryService.queryAvailableDefinitions(Baseservice.DEFAULT_DOMAIN,userRoles);
-        ActionReceiptModel.ActionReceiptVerificationResult verifyResult = ontologyActionCallbackService.verifyReceipt(ontologySchema,userRoles,receipt);
+        ActionReceiptModel.ActionReceiptVerificationResult verifyResult = ontologyActionCallbackService.verifyReceipt(ontologySchema,receipt);
         return verifyResult;
     }
 }

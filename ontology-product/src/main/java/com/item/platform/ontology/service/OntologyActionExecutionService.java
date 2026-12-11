@@ -33,8 +33,8 @@ public class OntologyActionExecutionService extends Baseservice {
     /**
      * 第五步主入口：消费第四步评估依据 -> 执行前重新核验 -> 幂等控制 -> 执行并产出回执
      */
-    public ActionExecutionReceipt executeFromEvaluationBasis(OntologySchema ontologySchema,List<String> userRoles, ActionExecuteRequest actionRequest) {
-        actionPrecheckService.recheckBeforeExecution(ontologySchema,userRoles,actionRequest);
+    public ActionExecutionReceipt executeAction(OntologySchema ontologySchema,ActionExecuteRequest actionRequest) {
+        actionPrecheckService.recheckBeforeExecution(ontologySchema,actionRequest);
 
 
         String now = Instant.now().toString();
@@ -50,15 +50,6 @@ public class OntologyActionExecutionService extends Baseservice {
 
         ProvenanceMeta provenance = new ProvenanceMeta(
                 "OntologyRuntimeApp",ruleEvaluationOutcome.evaluationId(),now,"FRESH");
-
-//        Map<String, Object> reqParams = new LinkedHashMap<>();
-//        reqParams.put("evaluationId", ruleEvaluationOutcome != null ? ruleEvaluationOutcome.evaluationId() : null);
-//        reqParams.put("ruleId", ruleEvaluationOutcome != null ? ruleEvaluationOutcome.ruleId() : null);
-//        reqParams.put("assigneeId", assigneeId);
-//        reqParams.put("reason", reason);
-//        reqParams.put("idempotencyKey", idemKey);
-
-
 
         // 3. 核验 Action 契约与操作人角色权限
         ActionSchema actionSchema = actionPrecheckService.getActionSchema(ontologySchema,actionRequest.actionName());

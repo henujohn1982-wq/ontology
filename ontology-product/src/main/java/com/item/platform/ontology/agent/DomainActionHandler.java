@@ -1,4 +1,4 @@
-package com.item.platform.ontology.Agent;
+package com.item.platform.ontology.agent;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;

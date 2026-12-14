@@ -2,8 +2,8 @@ package com.item.platform;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
-import static com.item.platform.Model.*;
 
+import com.item.platform.common.model.models.*;
 import com.item.platform.mapper.DatasourceMapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

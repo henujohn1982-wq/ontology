@@ -48,7 +48,7 @@ public final class models {
       @NotNull Instant occurredAt,
       @NotNull Instant estimatedRecoveryTime,
       String source,
-      @NotBlank String descriptio
+      @NotBlank String description
      ) {}
 
 

@@ -1,4 +1,4 @@
-package com.item.platform.ontology.Agent;
+package com.item.platform.ontology.agent;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -6,10 +6,9 @@ import com.item.platform.common.service.LLMService;
 import com.item.platform.model.OntologySchema;
 import com.item.platform.model.OntologySchema.*;
 import com.item.platform.model.RuleEvaluationResult;
-import com.item.platform.ontology.Agent.DomainActionHandler.ActionHandlerResult;
+import com.item.platform.ontology.agent.DomainActionHandler.ActionHandlerResult;
 import com.item.platform.ontology.request.ActionExecuteRequest;
 import com.item.platform.ontology.request.ActionExecuteRequest.ActionPrecheckReport;
-import com.item.platform.ontology.request.ActionExecuteRequest.PrecheckCheckDetail;
 
 import com.item.platform.ontology.service.ActionPrecheckService;
 import com.item.platform.request.UserRequest;

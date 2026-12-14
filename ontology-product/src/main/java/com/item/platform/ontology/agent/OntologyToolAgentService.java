@@ -1,26 +1,16 @@
-package com.item.platform.ontology.Agent;
+package com.item.platform.ontology.agent;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.item.platform.common.llm.LlmTurn;
 import com.item.platform.common.llm.ToolCallingLlmClient;
 import com.item.platform.common.llm.model.AgentMessage;
-import com.item.platform.common.service.LLMService;
 import com.item.platform.model.OntologySchema;
 import com.item.platform.model.OntologySchema.*;
 import com.item.platform.model.RuleEvaluationResult;
-import com.item.platform.ontology.request.ActionExecuteRequest;
 import com.item.platform.ontology.service.ActionPrecheckService;
-import com.item.platform.ontology.Agent.AgentActionOrchestratorService.*;
-import dev.langchain4j.data.message.AiMessage;
-import dev.langchain4j.data.message.ChatMessage;
-import dev.langchain4j.data.message.SystemMessage;
-import dev.langchain4j.data.message.UserMessage;
+import com.item.platform.ontology.agent.AgentActionOrchestratorService.*;
 import dev.langchain4j.model.chat.ChatLanguageModel;
-import dev.langchain4j.model.chat.request.ChatRequest;
-import dev.langchain4j.model.chat.response.ChatResponse;
-import dev.langchain4j.model.output.Response;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.tool.ToolCallback;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

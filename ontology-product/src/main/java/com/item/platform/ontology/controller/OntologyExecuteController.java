@@ -2,7 +2,7 @@ package com.item.platform.ontology.controller;
 
 import com.item.platform.model.*;
 import com.item.platform.model.ActionReceiptModel.*;
-import com.item.platform.ontology.Agent.AgentActionOrchestratorService;
+import com.item.platform.ontology.agent.AgentActionOrchestratorService;
 import com.item.platform.ontology.request.ActionExecuteRequest;
 import com.item.platform.ontology.service.*;
 import com.item.platform.request.UserRequest;

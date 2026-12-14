@@ -1,4 +1,4 @@
-package com.item.platform.ontology.Agent;
+package com.item.platform.ontology.agent;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -10,7 +10,7 @@ import com.item.platform.model.RuleEvaluationResult;
 import com.item.platform.ontology.request.ActionExecuteRequest;
 import com.item.platform.ontology.request.ActionExecuteRequest.ActionPrecheckReport;
 import com.item.platform.ontology.service.ActionPrecheckService;
-import com.item.platform.ontology.Agent.DomainActionHandler.ActionHandlerResult;
+import com.item.platform.ontology.agent.DomainActionHandler.ActionHandlerResult;
 import com.item.platform.request.UserRequest;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;

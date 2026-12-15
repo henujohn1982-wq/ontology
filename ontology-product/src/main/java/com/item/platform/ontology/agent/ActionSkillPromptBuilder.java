@@ -78,8 +78,8 @@ public class ActionSkillPromptBuilder {
     /**
      * 通用序列化第四步评估结果（保留命中状态、派生属性、目标对象与引用事实快照）
      */
-    public String buildStep4EvaluationContext(List<RuleEvaluationResult> step4Results) {
-        List<RuleEvaluationResult> candidates = (step4Results == null ? List.<RuleEvaluationResult>of() : step4Results)
+    public String buildEvaluationContext(List<RuleEvaluationResult> ruleEvaluationResults) {
+        List<RuleEvaluationResult> candidates = (ruleEvaluationResults == null ? List.<RuleEvaluationResult>of() : ruleEvaluationResults)
                 .stream()
                 .filter(Objects::nonNull)
                 .toList();

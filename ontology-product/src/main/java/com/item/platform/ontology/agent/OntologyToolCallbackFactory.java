@@ -20,6 +20,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 
+/**
+ * 将schemaAction转为Agent可以调用的Tools的工厂
+ */
 @Component
 public class OntologyToolCallbackFactory {
 

@@ -1,5 +1,7 @@
-package com.item.platform.agent.model;
+package com.item.platform.agent.tool;
 
+import com.item.platform.agent.model.ToolContext;
+import com.item.platform.agent.model.ToolDefinition;
 import com.item.platform.agent.service.ToolExecutionContextHolder;
 import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.model.chat.request.json.JsonObjectSchema;
@@ -10,7 +12,7 @@ import java.util.Map;
 /**
  * 继承langchain4j的ToolRegistration，扩展属性
  */
-public interface ToolRegistration {
+public interface AgentToolRegistration {
     /** Trusted short display label, never the model-facing description. Null means use the tool code. */
     default String displayName() { return null; }
 

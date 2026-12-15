@@ -3,7 +3,6 @@ package com.item.platform.agent.tool;
 
 import com.item.platform.agent.model.AgentDefinition;
 import com.item.platform.agent.model.ToolContext;
-import com.item.platform.agent.model.ToolRegistration;
 import com.item.platform.agent.service.ToolExecutionContextHolder;
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
 import io.opentelemetry.api.GlobalOpenTelemetry;
@@ -18,7 +17,7 @@ public final class ToolExecutionTracing {
     private ToolExecutionTracing() { }
 
     /** Shared Graph boundary, including resumed calls; metadata comes from trusted runtime definitions. */
-    public static String execute(ToolExecutionRequest call, ToolRegistration handler, AgentDefinition agent,
+    public static String execute(ToolExecutionRequest call, AgentToolRegistration handler, AgentDefinition agent,
                                  java.util.List<String> selectedSkills, ToolContext context) {
         var owners = agent.skills().stream()
                 .filter(skill -> selectedSkills.contains(skill.skillCode()) && skill.toolCodes().contains(call.name()))

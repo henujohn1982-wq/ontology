@@ -1,6 +1,6 @@
 package com.item.platform.agent.model;
 
-import com.item.platform.agent.model.ToolSpecification;
+import com.item.platform.agent.tool.AgentToolRegistration;
 
 import java.util.List;
 import java.util.Map;
@@ -10,12 +10,12 @@ public record AgentDefinition(
         String agentId,
         String systemPrompt,
         List<RuntimeSkill> skills,
-        Map<String, ToolRegistration> tools,
+        Map<String, AgentToolRegistration> tools,
         Set<String> builtInToolNames,
         Map<String, String> skillWorkSpaces,
         String displayName) {
     public AgentDefinition(String agentId, String systemPrompt, List<RuntimeSkill> skills,
-                           Map<String, ToolRegistration> tools, Set<String> builtInToolNames,
+                           Map<String, AgentToolRegistration> tools, Set<String> builtInToolNames,
                            Map<String, String> skillWorkSpaces) {
         this(agentId, systemPrompt, skills, tools, builtInToolNames, skillWorkSpaces, agentId);
     }
@@ -30,7 +30,7 @@ public record AgentDefinition(
             String systemPrompt,
             String workSpace,
             List<String> toolCodes,
-            List<ToolSpecification> tools) {
+            List<AgentToolSpecification> tools) {
 
         public RuntimeSkill(Long skillId, String agentCode, String skillCode, String name,
                             String description, Long versionId, Integer version,
@@ -50,5 +50,8 @@ public record AgentDefinition(
             toolCodes = toolCodes == null ? List.of() : List.copyOf(toolCodes);
             tools = tools == null ? List.of() : List.copyOf(tools);
         }
+    }
+    /** 用于展示的 Tool 基本信息。 */
+    public record AgentToolInfo(String name, String description) {
     }
 }

@@ -1,6 +1,5 @@
 package com.item.platform.agent.tool;
 
-import com.item.platform.agent.model.ToolRegistration;
 import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.service.tool.ToolExecutor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +15,7 @@ import java.util.Map;
 public class OpenApiToolProvider {
 
     private final OpenApiToolProperties properties;
-    private volatile List<ToolRegistration> handlers;
+    private volatile List<AgentToolRegistration> handlers;
     private volatile boolean loaded;
 
     public OpenApiToolProvider(OpenApiToolProperties properties) {
@@ -30,7 +29,7 @@ public class OpenApiToolProvider {
             return;
         }
         OpenApiToolFactory factory = OpenApiToolFactory.getInstance();
-        List<ToolRegistration> loadedHandlers = new ArrayList<>();
+        List<AgentToolRegistration> loadedHandlers = new ArrayList<>();
         for (OpenApiToolProperties.Service service : properties.getServices()) {
             if (service.getApiDocsUrl() == null || service.getBaseUrl() == null) {
                 log.warn("跳过不完整的 OpenAPI 服务配置, code={}", service.getCode());
@@ -40,7 +39,7 @@ public class OpenApiToolProvider {
                 Map<ToolSpecification, ToolExecutor> tools =
                         factory.loadToolsFromRemoteService(service.getApiDocsUrl(), service.getBaseUrl());
                 for (Map.Entry<ToolSpecification, ToolExecutor> entry : tools.entrySet()) {
-                    loadedHandlers.add(new DynamicOpenApiTool(entry.getKey(), entry.getValue(), service.getCode()));
+                    loadedHandlers.add(new DynamicOpenApiAgentTool(entry.getKey(), entry.getValue(), service.getCode()));
                 }
                 log.info("OpenAPI 工具服务加载完成, code={}, toolCount={}", service.getCode(), tools.size());
             } catch (RuntimeException exception) {
@@ -54,15 +53,15 @@ public class OpenApiToolProvider {
         handlers.stream().map(handler -> handler.specification().name()).toList());
     }
 
-    public List<ToolRegistration> all() {
+    public List<AgentToolRegistration> all() {
         loadIfNecessary();
         return handlers;
     }
 
-    private record DynamicOpenApiTool(
+    private record DynamicOpenApiAgentTool(
             ToolSpecification specification,
             ToolExecutor executor,
-            String serviceCode) implements ToolRegistration {
+            String serviceCode) implements AgentToolRegistration {
         @Override
         public ToolSpecification specification() {
             return specification;

@@ -3,8 +3,8 @@ package com.item.platform.agent;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.item.platform.agent.model.ToolParameter;
-import com.item.platform.agent.model.ToolRegistration;
-import com.item.platform.agent.model.ToolSpecification;
+import com.item.platform.agent.tool.AgentToolRegistration;
+import com.item.platform.agent.model.AgentToolSpecification;
 import com.item.platform.agent.service.ToolExecutionContextHolder;
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
 import dev.langchain4j.model.chat.request.json.*;
@@ -45,7 +45,7 @@ public class RuntimeRemoteToolFactory {
         this.objectMapper = objectMapper;
     }
 
-    public ToolRegistration create(ToolSpecification source) {
+    public AgentToolRegistration create(AgentToolSpecification source) {
         if (source == null || !StringUtils.hasText(source.getToolCode())) {
             throw new IllegalArgumentException("远程 Tool 缺少 toolCode");
         }
@@ -57,7 +57,7 @@ public class RuntimeRemoteToolFactory {
                         .parameters(toSchema(source.getParameters()))
                         .build();
         ToolExecutor executor = (request, memoryId) -> invoke(source, request);
-        return new ToolRegistration() {
+        return new AgentToolRegistration() {
             @Override
             public String displayName() {
                 return source.getToolName();
@@ -88,7 +88,7 @@ public class RuntimeRemoteToolFactory {
         };
     }
 
-    private String invoke(ToolSpecification source, ToolExecutionRequest request) {
+    private String invoke(AgentToolSpecification source, ToolExecutionRequest request) {
         long started = System.nanoTime();
         String phase = "execution_context";
         try {
@@ -252,7 +252,7 @@ public class RuntimeRemoteToolFactory {
         return copy;
     }
 
-    private String executionCapability(ToolSpecification source) {
+    private String executionCapability(AgentToolSpecification source) {
         if (!source.isRequiresExecutionContext()) return null;
         Object raw = ToolExecutionContextHolder.current().metadata().get(ToolInvocationHeaders.METADATA);
         if (!(raw instanceof Map<?, ?> contexts)
@@ -306,7 +306,7 @@ public class RuntimeRemoteToolFactory {
         }
     }
 
-    private URI uriWithQuery(ToolSpecification source, String url, Map<String, Object> arguments) {
+    private URI uriWithQuery(AgentToolSpecification source, String url, Map<String, Object> arguments) {
         StringBuilder result = new StringBuilder(url);
         boolean hasQuery = url.contains("?");
         for (ToolParameter parameter : safe(source.getParameters())) {
@@ -373,7 +373,7 @@ public class RuntimeRemoteToolFactory {
         return text.toString();
     }
 
-    private Map<String, Object> toFormSchema(ToolSpecification source) {
+    private Map<String, Object> toFormSchema(AgentToolSpecification source) {
         if (source.isWorkflowSubmission()) {
             if (source.getInputSchema().isEmpty()) throw new IllegalArgumentException("工作流 Tool 缺少完整输入 Schema");
             Map<String, Object> form = ToolFormSchemas.toForm(
@@ -472,7 +472,7 @@ public class RuntimeRemoteToolFactory {
             default: return "文本摘要";
         }
     }
-    private Map<String, Object> toFormField(ToolSpecification source, ToolParameter parameter) {
+    private Map<String, Object> toFormField(AgentToolSpecification source, ToolParameter parameter) {
         Map<String, Object> field = new LinkedHashMap<>();
         String type = parameter.getType() == null ? "string" : parameter.getType().toLowerCase();
         field.put("name", parameter.getName());

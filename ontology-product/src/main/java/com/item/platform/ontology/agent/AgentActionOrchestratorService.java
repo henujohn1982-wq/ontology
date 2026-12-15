@@ -20,6 +20,9 @@ import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+/**
+ * Agent选择Action服务
+ */
 @Service
 public class AgentActionOrchestratorService {
 
@@ -74,7 +77,7 @@ public class AgentActionOrchestratorService {
         String userPrompt = userRequest.getTaskContext().getUserQuery();
         List<ActionSchema> actions = schema.actions();
         String skillSpecJson = promptBuilder.buildActionListSkillSpec(schema, ruleEvaluationResults);
-        String step4ContextJson = promptBuilder.buildStep4EvaluationContext(ruleEvaluationResults);
+        String evaluationContext = promptBuilder.buildEvaluationContext(ruleEvaluationResults);
 
         String userMessage = """
             【用户意图】:
@@ -91,7 +94,7 @@ public class AgentActionOrchestratorService {
             """.formatted(
                 userPrompt != null ? userPrompt : "",
                 suppliedParameters != null ? suppliedParameters : Map.of(),
-                step4ContextJson,
+                evaluationContext,
                 skillSpecJson
         );
         AgentActionDecision decision = llmService.chat(systemPrompt,userMessage,AgentActionDecision.class);
@@ -109,27 +112,27 @@ public class AgentActionOrchestratorService {
                 .filter(r -> r != null && r.evaluationId() != null)
                 .collect(Collectors.toMap(RuleEvaluationResult::evaluationId, Function.identity(), (a, b) -> a));
 
-        List<AgentActionDecision.PlannedActionCall> calls = (decision.actionCalls() != null && !decision.actionCalls().isEmpty())
+        List<AgentActionDecision.PlannedActionCall> actionCalls = (decision.actionCalls() != null && !decision.actionCalls().isEmpty())
                 ? decision.actionCalls()
                 : fallbackCallsFromIntent(actions, userPrompt, ruleEvaluationResults);
 
-        if (calls.isEmpty()) {
+        if (actionCalls.isEmpty()) {
             return List.of();
         }
 
-        List<AgentExecutionOutcome> outcomes = new ArrayList<>(calls.size());
+        List<AgentExecutionOutcome> outcomes = new ArrayList<>(actionCalls.size());
 
-        for (AgentActionDecision.PlannedActionCall call : calls) {
-            ActionSchema actionDef = resolveAction(actionDefMap, actions, call.actionName(), userPrompt, ruleEvaluationResults);
+        for (AgentActionDecision.PlannedActionCall actionCall : actionCalls) {
+            ActionSchema actionDef = resolveAction(actionDefMap, actions, actionCall.actionName(), userPrompt, ruleEvaluationResults);
             if (actionDef == null) {
                 continue;
             }
 
-            RuleEvaluationResult basisEval = (call.sourceEvaluationId() != null && !call.sourceEvaluationId().isBlank())
-                    ? evalMap.get(call.sourceEvaluationId())
+            RuleEvaluationResult ruleEvaluationResult = (actionCall.sourceEvaluationId() != null && !actionCall.sourceEvaluationId().isBlank())
+                    ? evalMap.get(actionCall.sourceEvaluationId())
                     : pickDefaultMatchedEvaluation(actionDef, ruleEvaluationResults);
 
-            Map<String, Object> mergedParams = mergeParameters(call.parameters(), suppliedParameters);
+            Map<String, Object> mergedParams = mergeParameters(actionCall.parameters(), suppliedParameters);
 
             // 第五步：执行前重新核验（统一安全与业务状态门禁）
             ActionExecuteRequest actionRequest = new ActionExecuteRequest(
@@ -138,7 +141,7 @@ public class AgentActionOrchestratorService {
                     userRequest.getPrincipal(),
                     approvalGranted,
                     mergedParams,
-                    basisEval != null ? List.of(basisEval) : new ArrayList()
+                    ruleEvaluationResult != null ? List.of(ruleEvaluationResult) :List.of()
             );
 
             List<ActionPrecheckReport> reports = precheckService.recheckBeforeExecution(schema,actionRequest);
@@ -151,10 +154,10 @@ public class AgentActionOrchestratorService {
                 ActionExecuteRequest execReq = new ActionExecuteRequest(
                         actionDef.name(),
                         report.idempotencyKey(),
-                        null,
+                        userRequest.getPrincipal(),
                         approvalGranted,
                         finalParams,
-                        basisEval != null ? List.of(basisEval) : new ArrayList()
+                        ruleEvaluationResult != null ? List.of(ruleEvaluationResult) : new ArrayList()
                 );
                 handlerResult = handler.execute(actionDef, execReq, finalParams);
             }
@@ -162,7 +165,7 @@ public class AgentActionOrchestratorService {
             outcomes.add(new AgentExecutionOutcome(
                     decision.reasoning(),
                     actionDef.name(),
-                    basisEval != null ? basisEval.evaluationId() : call.sourceEvaluationId(),
+                    ruleEvaluationResult != null ? ruleEvaluationResult.evaluationId() : actionCall.sourceEvaluationId(),
                     report != null ? report.resolvedParameters() : mergedParams,
                     report,
                     handlerResult
@@ -281,18 +284,18 @@ public class AgentActionOrchestratorService {
                 });
     }
 
-    private RuleEvaluationResult pickDefaultMatchedEvaluation(ActionSchema actionDef, List<RuleEvaluationResult> step4Results) {
-        if (step4Results == null || step4Results.isEmpty()) {
+    private RuleEvaluationResult pickDefaultMatchedEvaluation(ActionSchema actionDef, List<RuleEvaluationResult> ruleEvaluationResults) {
+        if (ruleEvaluationResults == null || ruleEvaluationResults.isEmpty()) {
             return null;
         }
-        return step4Results.stream()
+        return ruleEvaluationResults.stream()
                 .filter(Objects::nonNull)
                 .filter(RuleEvaluationResult::matched)
                 .filter(r -> actionDef.name().equalsIgnoreCase(r.ruleId())) //TODO待确定
 //                .filter(r -> actionDef.targetObjectType() == null
 //                        || actionDef.targetObjectType().equalsIgnoreCase(r.targetObjectType()))
                 .findFirst()
-                .orElseGet(() -> step4Results.stream()
+                .orElseGet(() -> ruleEvaluationResults.stream()
                         .filter(r -> r != null && r.matched())
                         .findFirst()
                         .orElse(null));

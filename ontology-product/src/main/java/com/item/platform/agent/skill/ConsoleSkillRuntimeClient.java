@@ -3,7 +3,7 @@ package com.item.platform.agent.skill;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.item.platform.agent.model.AgentDefinition.RuntimeSkill;
-import com.item.platform.agent.model.ToolSpecification;
+import com.item.platform.agent.model.AgentToolSpecification;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -57,7 +57,7 @@ public class ConsoleSkillRuntimeClient implements SkillRuntimeClient {
             log.info("Console Skill Tool 权限加载完成, agentId={}, approvalToolCodes={}", agentId,
                     result.stream().flatMap(skill -> skill.tools().stream())
                             .filter(tool -> "REQUIRES_APPROVAL".equalsIgnoreCase(tool.getSecurityType()))
-                            .map(ToolSpecification::getToolCode)
+                            .map(AgentToolSpecification::getToolCode)
                             .distinct().collect(java.util.stream.Collectors.toList()));
             return result;
         } catch (RuntimeException exception) {

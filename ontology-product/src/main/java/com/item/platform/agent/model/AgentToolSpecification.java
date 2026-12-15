@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * 继承langchain4j的ToolSpecification，扩展属性
  */
-public class ToolSpecification implements Serializable {
+public class AgentToolSpecification implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -56,7 +56,7 @@ public class ToolSpecification implements Serializable {
     public boolean isWorkflowSubmission() { return workflowSubmission; }
     public void setWorkflowSubmission(boolean value) { workflowSubmission = value; }
 
-    public ToolSpecification() {
+    public AgentToolSpecification() {
     }
 
 

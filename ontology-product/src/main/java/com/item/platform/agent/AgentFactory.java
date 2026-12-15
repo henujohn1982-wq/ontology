@@ -2,8 +2,8 @@ package com.item.platform.agent;
 
 import com.item.platform.agent.model.AgentDefinition;
 import com.item.platform.agent.model.AgentDefinition.RuntimeSkill;
-import com.item.platform.agent.model.ToolRegistration;
-import com.item.platform.agent.model.ToolSpecification;
+import com.item.platform.agent.tool.AgentToolRegistration;
+import com.item.platform.agent.model.AgentToolSpecification;
 import com.item.platform.agent.skill.SkillRuntimeClient;
 import com.item.platform.agent.tool.ToolRegistry;
 import lombok.extern.slf4j.Slf4j;
@@ -51,7 +51,7 @@ public class AgentFactory {
                     agentCode, elapsedMillis(startedAt));
             return Optional.empty();
         }
-        Map<String, ToolRegistration> tools = new LinkedHashMap<>(toolRegistry.builtInByName());
+        Map<String, AgentToolRegistration> tools = new LinkedHashMap<>(toolRegistry.builtInByName());
         Set<String> builtInToolNames = Set.copyOf(tools.keySet());
         StringBuilder prompt = new StringBuilder();
         if (StringUtils.hasText(agentPrompt)) {
@@ -67,7 +67,7 @@ public class AgentFactory {
                 if (normalizedToolCode.isEmpty()) {
                     continue;
                 }
-                ToolRegistration registration = findConfiguredTool(skill, normalizedToolCode);
+                AgentToolRegistration registration = findConfiguredTool(skill, normalizedToolCode);
                 if (registration != null) {
                     tools.putIfAbsent(normalizedToolCode, registration);
                 }
@@ -91,9 +91,9 @@ public class AgentFactory {
         return Optional.of(definition);
     }
 
-    private ToolRegistration findConfiguredTool(RuntimeSkill skill, String toolCode) {
+    private AgentToolRegistration findConfiguredTool(RuntimeSkill skill, String toolCode) {
         if (runtimeRemoteToolFactory != null) {
-            for (com.item.platform.agent.model.ToolSpecification tool : skill.tools()) {
+            for (AgentToolSpecification tool : skill.tools()) {
                 if (toolCode.equals(tool.getToolCode())) {
                     return runtimeRemoteToolFactory.create(tool);
                 }
